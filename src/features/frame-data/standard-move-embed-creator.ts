@@ -1,7 +1,6 @@
 import {
   ColorResolvable,
   ButtonBuilder,
-  ButtonStyle,
   APIEmbedField,
   EmbedBuilder,
   StringSelectMenuBuilder,
@@ -21,6 +20,8 @@ import { HitlagFieldCreator } from './field-creator/hitlag-field-creator.js';
 import { ShieldAdvantageFieldCreator } from './field-creator/shield-advantage-field-creator.js';
 import { fixUniqueMoves } from './data/unique-move-fixes.js';
 import { MoveEmbedCreator } from './move-embed-creator.js';
+import { createAerialButtonComponent } from './components/aerial-button-component.js';
+import { createPossibleMoveSelectComponent } from './components/possible-moves-select-component.js';
 
 export class StandardMoveEmbedCreator extends BaseEmbedCreator implements MoveEmbedCreator {
   private move: Move;
@@ -88,39 +89,17 @@ export class StandardMoveEmbedCreator extends BaseEmbedCreator implements MoveEm
       // Find the aerial move that corresponds with the provided grounded move.
       this.character.moves.some((groundedMove) => groundedMove.normalizedName === 'a' + this.move.normalizedName)
     ) {
-      result.push(
-        new ActionRowBuilder<ButtonBuilder>().addComponents(
-          new ButtonBuilder()
-            .setCustomId(`${this.character.normalizedName} a${this.move.normalizedName}`)
-            .setLabel('Aerial version')
-            .setStyle(ButtonStyle.Primary)
-        )
+      const aerialMove = this.character.moves.find(
+        (groundedMove) => groundedMove.normalizedName === 'a' + this.move.normalizedName
       );
+
+      result.push(createAerialButtonComponent(aerialMove!.id));
     }
 
     // Check if there are any moves that were seen as possible for this query.
     if (possibleMoves && possibleMoves.length > 0) {
       // Push a new row.
-      result.push(
-        // Add the select menu to the row.
-        new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
-          new StringSelectMenuBuilder()
-            // Set the select id to later query for.
-            .setCustomId('select')
-            .setPlaceholder('Select the correct move.')
-            // Add options for each possible move.
-            .addOptions(
-              possibleMoves.map((move) => {
-                return {
-                  label: move.name,
-                  description: move.name,
-                  value: `${this.character.normalizedName} ${move.normalizedName}`,
-                  customId: `${this.character.normalizedName} ${move.normalizedName}`,
-                };
-              })
-            )
-        )
-      );
+      result.push(createPossibleMoveSelectComponent(possibleMoves));
     }
 
     return result;

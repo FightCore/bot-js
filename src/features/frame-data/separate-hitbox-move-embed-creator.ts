@@ -5,7 +5,6 @@ import {
   ActionRowBuilder,
   StringSelectMenuBuilder,
   ButtonBuilder,
-  ButtonStyle,
 } from 'discord.js';
 import { BaseEmbedCreator } from '../../shared/embeds/base-embed-creator.js';
 import { BodyFormatter } from '../../shared/embeds/formatting/body-formatter.js';
@@ -22,7 +21,9 @@ import { HitlagFieldCreator } from './field-creator/hitlag-field-creator.js';
 import { ShieldAdvantageFieldCreator } from './field-creator/shield-advantage-field-creator.js';
 import { MoveEmbedCreator } from './move-embed-creator.js';
 import { createHitSelectInteractionId } from '../../shared/interactions/create-interaction-id.js';
-import { CustomInteractionType } from '../../shared/interactions/custom-interaction-types.js';
+import { CustomInteractionType } from '../../shared/interactions/custom-interaction-type.js';
+import { createPossibleMoveSelectComponent } from './components/possible-moves-select-component.js';
+import { createAerialButtonComponent } from './components/aerial-button-component.js';
 
 export class SeparateHitboxMoveEmbedCreator extends BaseEmbedCreator implements MoveEmbedCreator {
   private readonly embedColor: ColorResolvable;
@@ -107,28 +108,10 @@ export class SeparateHitboxMoveEmbedCreator extends BaseEmbedCreator implements 
     );
 
     // Check if there are any moves that were seen as possible for this query.
+    // Check if there are any moves that were seen as possible for this query.
     if (possibleMoves && possibleMoves.length > 0) {
       // Push a new row.
-      result.push(
-        // Add the select menu to the row.
-        new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
-          new StringSelectMenuBuilder()
-            // Set the select id to later query for.
-            .setCustomId(CustomInteractionType.CorrectMove)
-            .setPlaceholder('Select the correct move.')
-            // Add options for each possible move.
-            .addOptions(
-              possibleMoves.map((move) => {
-                return {
-                  label: move.name,
-                  description: move.name,
-                  value: `${this.character.normalizedName} ${move.normalizedName}`,
-                  customId: `${this.character.normalizedName} ${move.normalizedName}`,
-                };
-              })
-            )
-        )
-      );
+      result.push(createPossibleMoveSelectComponent(possibleMoves));
     }
 
     // Check if its a special
@@ -143,14 +126,11 @@ export class SeparateHitboxMoveEmbedCreator extends BaseEmbedCreator implements 
           possibleMoves?.every((move) => move.normalizedName !== 'a' + this.move.normalizedName)
       )
     ) {
-      result.push(
-        new ActionRowBuilder<ButtonBuilder>().addComponents(
-          new ButtonBuilder()
-            .setCustomId(`${this.character.normalizedName} a${this.move.normalizedName}`)
-            .setLabel('Aerial version')
-            .setStyle(ButtonStyle.Primary)
-        )
+      const aerialMove = this.character.moves.find(
+        (groundedMove) => groundedMove.normalizedName === 'a' + this.move.normalizedName
       );
+
+      result.push(createAerialButtonComponent(aerialMove!.id));
     }
 
     return result;
