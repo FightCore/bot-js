@@ -5,7 +5,6 @@ import { Symbols } from '../config/symbols.js';
 import { FailureStore } from '../data/failure-store.js';
 import { CharacterEmbedCreator } from '../../features/character/character-embed-creator.js';
 import { HelpEmbedCreator } from '../embeds/help-embed-creator.js';
-import { MoveEmbedCreator } from '../../features/frame-data/move-embed-creator.js';
 import { MoveListEmbedCreator } from '../../features/frame-data/move-list-embed-creator.js';
 import { NotFoundEmbedCreator } from '../embeds/not-found-embed-creator.js';
 import { SearchResultType } from '../models/search/search-result-type.js';
@@ -16,6 +15,8 @@ import { LogSingleton } from '../utils/logs-singleton.js';
 import { SearchResult } from '../search/search-result.js';
 import { FullSearch } from '../search/full-search.js';
 import { MentionEmbedCreator } from '../embeds/mention-embed-creator.js';
+import { createMoveEmbedCreator } from '../../features/frame-data/create-move-embed-creator.js';
+import { MoveEmbedCreator } from '../../features/frame-data/move-embed-creator.js';
 
 @injectable()
 export class MessageInteractionHandler extends BaseInteractionHandler {
@@ -68,7 +69,7 @@ export class MessageInteractionHandler extends BaseInteractionHandler {
           break;
         case SearchResultType.Move: {
           // Create the move embed.
-          const embedCreator = new MoveEmbedCreator(searchResult.move, searchResult.character);
+          const embedCreator = createMoveEmbedCreator(searchResult.move, searchResult.character);
           if (isUpdate) {
             await this.updateExistingMessage(message, embedCreator, searchResult);
           } else {
@@ -133,7 +134,7 @@ export class MessageInteractionHandler extends BaseInteractionHandler {
       const botMessage = await message.channel.messages.fetch(botMessageId);
       const replyMessage = await botMessage.edit({
         embeds: embedCreator.createEmbed(),
-        components: embedCreator.createButtons(searchResult.possibleMoves),
+        components: embedCreator.createComponents(searchResult.possibleMoves),
       });
 
       if (replyMessage.components.length > 0) {
@@ -166,7 +167,7 @@ export class MessageInteractionHandler extends BaseInteractionHandler {
 
     const replyMessage = await message.reply({
       embeds: embedCreator.createEmbed(),
-      components: embedCreator.createButtons(searchResult.possibleMoves),
+      components: embedCreator.createComponents(searchResult.possibleMoves),
     });
 
     // If there are any components, see it as a bad message.

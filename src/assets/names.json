@@ -1,307 +1,213 @@
 [
-    {
-        "name": "Bowser",
-        "names": [
-            "bowser",
-            "koopa"
-        ],
-        "fightCoreId": 241
+  {
+    "name": "Bowser",
+    "names": ["bowser", "koopa"],
+    "fightCoreId": 241
+  },
+  {
+    "name": "Captain Falcon",
+    "names": ["falcon", "captainfalcon", "cptfalcon", "cf", "cp", "cpt"],
+    "moves": {
+      "knee": "fair",
+      "punch": "neurtalb"
     },
-    {
-        "name": "Captain Falcon",
-        "names": [
-            "falcon",
-            "captainfalcon",
-            "cptfalcon",
-            "cf",
-            "cp",
-            "cpt"
-        ],
-        "moves": {
-            "knee": "fair",
-            "punch": "neurtalb"
-        },
-        "fightCoreId": 227
-    },
-    {
-        "name": "Donkey Kong",
-        "names": [
-            "donkeykong",
-            "dk"
-        ],
-        "fightCoreId": 242,
-        "moves": {
-            "punch": "neurtalb",
-            "superpunch": "neurtalb",
-            "megapunch": "neurtalb",
-            "ultrapunch": "neurtalb"
-        }
-    },
-    {
-        "name": "Dr. Mario",
-        "names": [
-            "drmario",
-            "doc",
-            "doctormario"
-        ],
-        "moves": {
-            "pill": "neutralb",
-            "cape": "sideb"
-        },
-        "fightCoreId": 215
-    },
-    {
-        "name": "Falco",
-        "names": [
-            "falco"
-        ],
-        "moves": {
-            "laser": "neutralb",
-            "shine": "downb",
-            "aerialblaster": "aneutralb",
-            "aeriallaser": "aneutralb",
-            "illusion": "sideb"
-        },
-        "fightCoreId": 218
-    },
-    {
-        "name": "Fox",
-        "names": [
-            "fox"
-        ],
-        "fightCoreId": 224,
-        "moves": {
-            "shine": "downb",
-            "laser": "neutralb",
-            "aerialblaster": "aneutralb",
-            "aeriallaser": "aneutralb",
-            "phantasm": "sideb"
-        }
-    },
-    {
-        "name": "Ganondorf",
-        "names": [
-            "ganondorf",
-            "ganon",
-            "dorf"
-        ],
-        "fightCoreId": 216
-    },
-    {
-        "name": "Ice Climbers",
-        "names": [
-            "iceclimbers",
-            "ic",
-            "ics",
-            "icies"
-        ],
-        "fightCoreId": 209
-    },
-    {
-        "name": "Jigglypuff",
-        "names": [
-            "jigglypuff",
-            "jiggs",
-            "puff",
-            "purin",
-            "rondoudou",
-            "pummeluff"
-        ],
-        "fightCoreId": 214,
-        "moves": {
-            "drill": "dair"
-        }
-    },
-    {
-        "name": "Kirby",
-        "names": [
-            "kirby"
-        ],
-        "moves": {
-            "suck": "neutralb",
-            "succ": "neutralb",
-            "inhale": "neutralb",
-            "swallow": "neutralb",
-            "copy": "neutralb",
-            "absorb": "neutralb",
-            "ingest": "neutralb"
-        },
-        "fightCoreId": 210
-    },
-    {
-        "name": "Link",
-        "names": [
-            "link"
-        ],
-        "moves": {
-            "tether": "zair",
-            "arrow": "neutralb",
-            "boomerang": "sideb",
-            "bomb": "downb"
-        },
-        "fightCoreId": 238
-    },
-    {
-        "name": "Luigi",
-        "names": [
-            "luigi"
-        ],
-        "fightCoreId": 213
-    },
-    {
-        "name": "Mario",
-        "names": [
-            "mario"
-        ],
-        "fightCoreId": 236
-    },
-    {
-        "name": "Marth",
-        "names": [
-            "marth",
-            "marf"
-        ],
-        "fightCoreId": 222
-    },
-    {
-        "name": "Mewtwo",
-        "names": [
-            "mewtwo",
-            "mew2",
-            "m2"
-        ],
-        "fightCoreId": 217
-    },
-    {
-        "name": "Mr. Game & Watch",
-        "names": [
-            "mrgame&watch",
-            "mrgameandwatch",
-            "gameandwatch",
-            "game&watch",
-            "gamenwatch",
-            "g&w",
-            "gnw",
-            "gmw",
-            "gw"
-        ],
-        "moves": {
-            "hammer": "sideb"
-        },
-        "fightCoreId": 219
-    },
-    {
-        "name": "Ness",
-        "names": [
-            "ness"
-        ],
-        "fightCoreId": 243
-    },
-    {
-        "name": "Pichu",
-        "names": [
-            "pichu"
-        ],
-        "moves": {
-            "jolt": "neutralb",
-            "lightning": "downb"
-        },
-        "fightCoreId": 221
-    },
-    {
-        "name": "Pikachu",
-        "names": [
-            "pikachu",
-            "pika"
-        ],
-        "moves": {
-            "jolt": "neutralb",
-            "lightning": "downb"
-        },
-        "fightCoreId": 237
-    },
-    {
-        "name": "Peach",
-        "names": [
-            "princesspeach",
-            "peach"
-        ],
-        "moves": {
-            "turnip": "downb"
-        },
-        "fightCoreId": 240
-    },
-    {
-        "name": "Zelda",
-        "names": [
-            "princesszelda",
-            "zelda"
-        ],
-        "fightCoreId": 239
-    },
-    {
-        "name": "Roy",
-        "names": [
-            "roy"
-        ],
-        "moves": {
-            "parry": "downb"
-        },
-        "fightCoreId": 223
-    },
-    {
-        "name": "Samus",
-        "names": [
-            "samus"
-        ],
-        "moves": {
-            "rocket": "sideb",
-            "tether": "zair"
-        },
-        "fightCoreId": 212
-    },
-    {
-        "name": "Sheik",
-        "names": [
-            "sheik",
-            "shiek"
-        ],
-        "moves": {
-            "boostgrab": "dashgrab"
-        },
-        "fightCoreId": 260
-    },
-    {
-        "name": "Yoshi",
-        "names": [
-            "yoshi"
-        ],
-        "fightCoreId": 211
-    },
-    {
-        "name": "Young Link",
-        "names": [
-            "younglink",
-            "ylink",
-            "yink",
-            "yl",
-            "young"
-        ],
-        "moves": {
-            "hookshot": "zair",
-            "arrow": "neutralb",
-            "boomerang": "sideb",
-            "bomb": "downb"
-        },
-        "fightCoreId": 220
-    },
-    {
-        "name": "F-Wireframe",
-        "names": [
-            "fwireframe",
-            "female",
-            "femalewireframe"
-        ],
-        "fightCoreId": -1
+    "fightCoreId": 227
+  },
+  {
+    "name": "Donkey Kong",
+    "names": ["donkeykong", "dk"],
+    "fightCoreId": 242,
+    "moves": {
+      "punch": "neurtalb",
+      "superpunch": "neurtalb",
+      "megapunch": "neurtalb",
+      "ultrapunch": "neurtalb"
     }
+  },
+  {
+    "name": "Dr. Mario",
+    "names": ["drmario", "doc", "doctormario"],
+    "moves": {
+      "pill": "neutralb",
+      "cape": "sideb"
+    },
+    "fightCoreId": 215
+  },
+  {
+    "name": "Falco",
+    "names": ["falco"],
+    "moves": {
+      "laser": "neutralb",
+      "shine": "downb",
+      "aerialblaster": "aneutralb",
+      "aeriallaser": "aneutralb",
+      "illusion": "sideb"
+    },
+    "fightCoreId": 218
+  },
+  {
+    "name": "Fox",
+    "names": ["fox"],
+    "fightCoreId": 224,
+    "moves": {
+      "shine": "downb",
+      "laser": "neutralb",
+      "aerialblaster": "aneutralb",
+      "aeriallaser": "aneutralb",
+      "phantasm": "sideb"
+    }
+  },
+  {
+    "name": "Ganondorf",
+    "names": ["ganondorf", "ganon", "dorf"],
+    "fightCoreId": 216
+  },
+  {
+    "name": "Ice Climbers",
+    "names": ["iceclimbers", "ic", "ics", "icies"],
+    "fightCoreId": 209
+  },
+  {
+    "name": "Jigglypuff",
+    "names": ["jigglypuff", "jiggs", "puff", "purin", "rondoudou", "pummeluff"],
+    "fightCoreId": 214,
+    "moves": {
+      "drill": "dair"
+    }
+  },
+  {
+    "name": "Kirby",
+    "names": ["kirby"],
+    "moves": {
+      "suck": "neutralb",
+      "succ": "neutralb",
+      "inhale": "neutralb",
+      "swallow": "neutralb",
+      "copy": "neutralb",
+      "absorb": "neutralb",
+      "ingest": "neutralb"
+    },
+    "fightCoreId": 210
+  },
+  {
+    "name": "Link",
+    "names": ["link"],
+    "moves": {
+      "tether": "zair",
+      "arrow": "neutralb",
+      "boomerang": "sideb",
+      "bomb": "downb"
+    },
+    "fightCoreId": 238
+  },
+  {
+    "name": "Luigi",
+    "names": ["luigi"],
+    "fightCoreId": 213
+  },
+  {
+    "name": "Mario",
+    "names": ["mario"],
+    "fightCoreId": 236
+  },
+  {
+    "name": "Marth",
+    "names": ["marth", "marf"],
+    "fightCoreId": 222
+  },
+  {
+    "name": "Mewtwo",
+    "names": ["mewtwo", "mew2", "m2"],
+    "fightCoreId": 217
+  },
+  {
+    "name": "Mr. Game & Watch",
+    "names": ["mrgame&watch", "mrgameandwatch", "gameandwatch", "game&watch", "gamenwatch", "g&w", "gnw", "gmw", "gw"],
+    "moves": {
+      "hammer": "sideb"
+    },
+    "fightCoreId": 219
+  },
+  {
+    "name": "Ness",
+    "names": ["ness"],
+    "fightCoreId": 243
+  },
+  {
+    "name": "Pichu",
+    "names": ["pichu"],
+    "moves": {
+      "jolt": "neutralb",
+      "lightning": "downb"
+    },
+    "fightCoreId": 221
+  },
+  {
+    "name": "Pikachu",
+    "names": ["pikachu", "pika"],
+    "moves": {
+      "jolt": "neutralb",
+      "lightning": "downb"
+    },
+    "fightCoreId": 237
+  },
+  {
+    "name": "Peach",
+    "names": ["princesspeach", "peach"],
+    "moves": {
+      "turnip": "downb"
+    },
+    "fightCoreId": 240
+  },
+  {
+    "name": "Zelda",
+    "names": ["princesszelda", "zelda"],
+    "fightCoreId": 239
+  },
+  {
+    "name": "Roy",
+    "names": ["roy"],
+    "moves": {
+      "parry": "downb"
+    },
+    "fightCoreId": 223
+  },
+  {
+    "name": "Samus",
+    "names": ["samus"],
+    "moves": {
+      "rocket": "sideb",
+      "tether": "zair"
+    },
+    "fightCoreId": 212
+  },
+  {
+    "name": "Sheik",
+    "names": ["sheik", "shiek"],
+    "moves": {
+      "boostgrab": "dashgrab"
+    },
+    "fightCoreId": 260
+  },
+  {
+    "name": "Yoshi",
+    "names": ["yoshi"],
+    "fightCoreId": 211
+  },
+  {
+    "name": "Young Link",
+    "names": ["younglink", "ylink", "yink", "yl", "young"],
+    "moves": {
+      "hookshot": "zair",
+      "arrow": "neutralb",
+      "boomerang": "sideb",
+      "bomb": "downb"
+    },
+    "fightCoreId": 220
+  },
+  {
+    "name": "F-Wireframe",
+    "names": ["fwireframe", "female", "femalewireframe"],
+    "fightCoreId": -1
+  }
 ]

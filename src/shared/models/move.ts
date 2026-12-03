@@ -1,3 +1,5 @@
+import { AlternativeAnimation } from './alternative-animation.js';
+import { AnimationCredit } from './animation-credit.js';
 import { Hit } from './hit.js';
 import { MoveType } from './move-type.js';
 import { Source } from './source.js';
@@ -23,4 +25,6 @@ export interface Move {
   gifUrl: string;
   isInterpolated: boolean;
   sources?: Source[];
+  alternativeAnimations?: AlternativeAnimation[];
+  animationCredit?: AnimationCredit;
 }

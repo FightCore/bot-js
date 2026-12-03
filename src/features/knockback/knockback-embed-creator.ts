@@ -199,8 +199,9 @@ export abstract class KnockbackEmbedCreator extends BaseEmbedCreator {
     errorEmbed.setTitle(embedBuilder.data.title!);
     errorEmbed.addFields({
       name: 'Too many hitboxes',
-      value: `This move has too many hitboxes to be displayed on Discord, either supply a target character or visit our [website](${embedBuilder
-        .data.url!})`,
+      value: `This move has too many hitboxes to be displayed on Discord, either supply a target character or visit our [website](${
+        embedBuilder.data.url!
+      })`,
     });
 
     return [errorEmbed];

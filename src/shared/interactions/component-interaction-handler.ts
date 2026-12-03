@@ -3,11 +3,15 @@ import { inject, injectable } from 'inversify';
 import { Logger } from 'winston';
 import { Symbols } from '../config/symbols.js';
 import { FailureStore } from '../data/failure-store.js';
-import { MoveEmbedCreator } from '../../features/frame-data/move-embed-creator.js';
 import { BaseInteractionHandler } from './base-interaction-handler.js';
 import { LogSingleton } from '../utils/logs-singleton.js';
 import { FullSearch } from '../search/full-search.js';
 import { SearchResultType } from '../models/search/search-result-type.js';
+import { createMoveEmbedCreator } from '../../features/frame-data/create-move-embed-creator.js';
+import { CustomInteractionType } from './custom-interaction-type.js';
+import { MoveEmbedCreator } from '../../features/frame-data/move-embed-creator.js';
+import { FightcoreMoveIdPrefix } from '../search/search-custom-prefixes.js';
+import { parseMoveEmbedOptions } from './create-interaction-id.js';
 
 @injectable()
 export class ComponentInteractionHandler extends BaseInteractionHandler {
@@ -27,18 +31,49 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
       isFromOriginalUser = true;
     }
 
-    const characterMove = this.search.search(interaction.isStringSelectMenu() ? interaction.values[0] : interaction.customId);
-    if (characterMove.type !== SearchResultType.Move) {
-      logger.error('Move not found for interaction');
-      return;
-    }
+    const value = interaction.isStringSelectMenu() ? interaction.values[0] : interaction.customId;
 
-    const embedCreator = new MoveEmbedCreator(characterMove.move, characterMove.character);
+    const sections = value.split(':');
+
+    let embedCreator: MoveEmbedCreator;
+    switch (sections[0]) {
+      case CustomInteractionType.HitSelect: {
+        const characterMove = this.search.search(FightcoreMoveIdPrefix + sections[1]);
+        if (characterMove.type !== SearchResultType.Move) {
+          logger.error('Move not found for interaction');
+          return;
+        }
+
+        embedCreator = createMoveEmbedCreator(characterMove.move, characterMove.character, parseMoveEmbedOptions(sections));
+        break;
+      }
+      case CustomInteractionType.CorrectMove:
+      case CustomInteractionType.AerialMove: {
+        const characterMove = this.search.search(FightcoreMoveIdPrefix + sections[1]);
+        if (characterMove.type !== SearchResultType.Move) {
+          logger.error('Move not found for interaction');
+          return;
+        }
+
+        embedCreator = createMoveEmbedCreator(characterMove.move, characterMove.character);
+        break;
+      }
+      default: {
+        const characterMove = this.search.search(value);
+        if (characterMove.type !== SearchResultType.Move) {
+          logger.error('Move not found for interaction');
+          return;
+        }
+
+        embedCreator = createMoveEmbedCreator(characterMove.move, characterMove.character);
+        break;
+      }
+    }
 
     if (isFromOriginalUser) {
       await interaction.update({
         embeds: embedCreator.createEmbed(),
-        components: [],
+        components: embedCreator.createComponents(),
       });
       this.failureStore.remove(interaction.message.id);
     } else {
@@ -46,7 +81,7 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
       await interaction.followUp({
         ephemeral: true,
         embeds: embedCreator.createEmbed(),
-        components: embedCreator.createButtons(),
+        components: embedCreator.createComponents(),
       });
     }
   }
