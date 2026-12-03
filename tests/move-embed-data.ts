@@ -241,7 +241,7 @@ export function getEmbedJson(): any {
           '**Set knockback**: 0/0/0/0\n' +
           '**Shieldstun**: 6/6/5/7\n' +
           '**Hitlag attacker & defender**: 6/6/6/7\n' +
-          '**Hitlag attacker & defender (crouch canceled)**: 4/4/4/5\n' +
+          '**Hitlag defender (crouch canceled)**: 4/4/4/5\n' +
           '**Shield advantage**: -19/-19/-20/-18',
         inline: true,
       },
