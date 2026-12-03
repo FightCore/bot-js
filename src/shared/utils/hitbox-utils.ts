@@ -75,7 +75,7 @@ export function processDuplicateHitboxesForCrouchCancel(hits: Hit[]): Hit[] {
 
     for (let i = hit.hitboxes.length - 1; i > 0; i--) {
       if (areHitboxesEqualForCrouchCancel(hit.hitboxes[i], hit.hitboxes[i - 1])) {
-        hit.hitboxes[i - 1].name = hit.hitboxes[i - 1].name + ' & ' + hit.hitboxes[i].name;
+        hit.hitboxes[i - 1].name = `${hit.hitboxes[i - 1].name  } & ${  hit.hitboxes[i].name}`;
         hit.hitboxes.splice(i, 1);
       }
     }
@@ -116,8 +116,8 @@ export function processDuplicateHits(hits: Hit[]): ExpandedHit[] {
   }
 
   for (let i = expandedHits.length - 1; i > 0; i--) {
-    const firstHit = expandedHits[i] as ExpandedHit;
-    const secondHit = expandedHits[i - 1] as ExpandedHit;
+    const firstHit = expandedHits[i];
+    const secondHit = expandedHits[i - 1];
     if (
       firstHit.hitboxes.every((hitbox) => {
         const correspondingHitbox = secondHit.hitboxes.find((secondHitbox) => secondHitbox.name === hitbox.name);

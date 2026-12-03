@@ -1,7 +1,8 @@
 import { injectable } from 'inversify';
-import { SearchStep } from '../search-step.js';
-import { IntermediateSearchResult } from '../intermediate-search-result.js';
+
 import { SearchResultType } from '../../models/search/search-result-type.js';
+import { IntermediateSearchResult } from '../intermediate-search-result.js';
+import { SearchStep } from '../search-step.js';
 import { SearchStepOrder } from '../search-step-order.js';
 
 @injectable()

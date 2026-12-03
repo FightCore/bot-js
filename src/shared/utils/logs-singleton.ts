@@ -1,6 +1,6 @@
 import { SeqTransport } from '@datalust/winston-seq';
-import winston, { Logger, createLogger, transports } from 'winston';
 import { CommandInteraction, Interaction, Message } from 'discord.js';
+import winston, { createLogger, Logger, transports } from 'winston';
 
 export class LogSingleton {
   private static logger: Logger;

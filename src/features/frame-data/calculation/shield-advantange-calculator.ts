@@ -51,9 +51,9 @@ export class ShieldAdvantageCalculator {
     // The -1 here is doen cause else we calculate the frame the character is
     // actionable.
     if (move.iasa) {
-      return move.iasa - 1 - move.start! - hitbox.shieldstun;
+      return move.iasa - 1 - move.start - hitbox.shieldstun;
     } else {
-      return move.totalFrames - 1 - move.start! - hitbox.shieldstun;
+      return move.totalFrames - 1 - move.start - hitbox.shieldstun;
     }
   }
 

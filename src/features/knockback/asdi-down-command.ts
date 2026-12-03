@@ -1,9 +1,10 @@
 import { inject, injectable } from 'inversify';
-import { KnockbackEmbedCreator } from './knockback-embed-creator.js';
-import { KnockbackCommand } from './knockback-command.js';
-import { ASDIDownEmbedCreator } from './asdi-down-embed-creator.js';
+
 import { Loader } from '../../shared/data/loader.js';
 import { FullSearch } from '../../shared/search/full-search.js';
+import { ASDIDownEmbedCreator } from './asdi-down-embed-creator.js';
+import { KnockbackCommand } from './knockback-command.js';
+import { KnockbackEmbedCreator } from './knockback-embed-creator.js';
 
 @injectable()
 export class ASDIDownCommand extends KnockbackCommand {

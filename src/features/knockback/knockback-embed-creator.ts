@@ -1,15 +1,16 @@
 import { Colors, EmbedBuilder } from 'discord.js';
-import { CrouchCancelCalculator } from './crouch-cancel-calculator.js';
-import { Character } from '../../shared/models/character.js';
-import { Move } from '../../shared/models/move.js';
+
+import { Loader } from '../../shared/data/loader.js';
 import { BaseEmbedCreator } from '../../shared/embeds/base-embed-creator.js';
 import { InfoLine } from '../../shared/embeds/formatting/info-line.js';
-import { CharacterEmoji } from '../../shared/utils/character-emoji.js';
-import { Loader } from '../../shared/data/loader.js';
+import { Character } from '../../shared/models/character.js';
 import { Hitbox } from '../../shared/models/hitbox.js';
-import { versionNumber } from '../../shared/version-number.js';
+import { Move } from '../../shared/models/move.js';
+import { CharacterEmoji } from '../../shared/utils/character-emoji.js';
 import { getMoveLink } from '../../shared/utils/fightcore-link.js';
-import { processDuplicateHits, processDuplicateHitboxesForCrouchCancel } from '../../shared/utils/hitbox-utils.js';
+import { processDuplicateHitboxesForCrouchCancel,processDuplicateHits } from '../../shared/utils/hitbox-utils.js';
+import { versionNumber } from '../../shared/version-number.js';
+import { CrouchCancelCalculator } from './crouch-cancel-calculator.js';
 
 export abstract class KnockbackEmbedCreator extends BaseEmbedCreator {
   constructor(
@@ -24,7 +25,7 @@ export abstract class KnockbackEmbedCreator extends BaseEmbedCreator {
     const embedCreator = this.baseEmbed();
 
     if (move.gifUrl) {
-      embedCreator.setImage(move.gifUrl + `?version=${versionNumber}`);
+      embedCreator.setImage(`${move.gifUrl  }?version=${versionNumber}`);
     } else {
       embedCreator.addFields({
         name: 'No GIF available',
@@ -63,22 +64,22 @@ export abstract class KnockbackEmbedCreator extends BaseEmbedCreator {
       for (const hitbox of hit.hitboxes.sort(this.orderHitboxes)) {
         if (hitbox.angle > 179 && hitbox.angle != 361) {
           hitboxMap.set(
-            name + ' - ' + hitbox.name,
+            `${name  } - ${  hitbox.name}`,
             `Can not be ${this.shortTerm} due to angle being higher than 179 (${hitbox.angle})`
           );
         } else if (hitbox.angle === 0) {
-          hitboxMap.set(name + ' - ' + hitbox.name, `Can not be ${this.shortTerm} due to angle being 0`);
+          hitboxMap.set(`${name  } - ${  hitbox.name}`, `Can not be ${this.shortTerm} due to angle being 0`);
         } else if (hitbox.setKnockback) {
           const canBeCanceled = !CrouchCancelCalculator.meetsKnockbackTarget(hitbox, target, this.knockbackTarget);
-          hitboxMap.set(name + ' - ' + hitbox.name, `Can ${canBeCanceled ? 'always' : 'not'} be ${this.shortTerm}`);
+          hitboxMap.set(`${name  } - ${  hitbox.name}`, `Can ${canBeCanceled ? 'always' : 'not'} be ${this.shortTerm}`);
         } else {
           const crouchCancelPercentage = this.getCrouchCancelPercentageOrImpossible(hitbox, target);
-          hitboxMap.set(name + ' - ' + hitbox.name, crouchCancelPercentage);
+          hitboxMap.set(`${name  } - ${  hitbox.name}`, crouchCancelPercentage);
         }
       }
 
       for (const keyValuePair of hitboxMap) {
-        result += InfoLine.createLineWithTitle(keyValuePair[0], keyValuePair[1]) + '\n';
+        result += `${InfoLine.createLineWithTitle(keyValuePair[0], keyValuePair[1])  }\n`;
       }
     }
 
@@ -109,13 +110,13 @@ export abstract class KnockbackEmbedCreator extends BaseEmbedCreator {
 
         if (hitbox.angle > 179 && hitbox.angle != 361) {
           embedBuilder.addFields({
-            name: name + ' - ' + hitbox.name,
+            name: `${name  } - ${  hitbox.name}`,
             value: `Can not be ${this.shortTerm} due to angle being higher than 179 (${hitbox.angle})`,
           });
           continue;
         } else if (hitbox.angle === 0) {
           embedBuilder.addFields({
-            name: name + ' - ' + hitbox.name,
+            name: `${name  } - ${  hitbox.name}`,
             value: `Can not be ${this.shortTerm} due to angle being 0`,
           });
           continue;
@@ -135,7 +136,7 @@ export abstract class KnockbackEmbedCreator extends BaseEmbedCreator {
             fieldText += '\n';
           }
         }
-        embedBuilder.addFields({ name: name + ' - ' + hitbox.name, value: fieldText, inline: false });
+        embedBuilder.addFields({ name: `${name  } - ${  hitbox.name}`, value: fieldText, inline: false });
       }
     }
 
@@ -150,7 +151,7 @@ export abstract class KnockbackEmbedCreator extends BaseEmbedCreator {
   private getCrouchCancelPercentageOrImpossible(hitbox: Hitbox, target: Character): string {
     const crouchCancelPercentage = CrouchCancelCalculator.calculate(hitbox, target, this.knockbackTarget);
     if (crouchCancelPercentage > 0) {
-      return crouchCancelPercentage.toFixed(2) + '%';
+      return `${crouchCancelPercentage.toFixed(2)  }%`;
     }
 
     return '0%';
@@ -178,28 +179,28 @@ export abstract class KnockbackEmbedCreator extends BaseEmbedCreator {
 
     if (succeedsArray[0].length == 0) {
       embedBuilder.addFields({
-        name: hitName + ' - ' + hitbox.name,
+        name: `${hitName  } - ${  hitbox.name}`,
         value: `Can never be ${this.shortTerm} by all characters.`,
       });
       return;
     } else if (succeedsArray[1].length == 0) {
       embedBuilder.addFields({
-        name: hitName + ' - ' + hitbox.name,
+        name: `${hitName  } - ${  hitbox.name}`,
         value: `Can always be ${this.shortTerm} by all characters.`,
       });
       return;
     }
 
     const canText =
-      `**Can always be ${this.shortTerm} by:**\n` +
-      succeedsArray[0].map((character) => CharacterEmoji.getEmoteId(character.normalizedName)).join(' ');
+      `**Can always be ${this.shortTerm} by:**\n${ 
+      succeedsArray[0].map((character) => CharacterEmoji.getEmoteId(character.normalizedName)).join(' ')}`;
     const canNotText =
-      `**Can never be ${this.shortTerm} by:**\n` +
-      succeedsArray[1].map((character) => CharacterEmoji.getEmoteId(character.normalizedName)).join(' ');
+      `**Can never be ${this.shortTerm} by:**\n${ 
+      succeedsArray[1].map((character) => CharacterEmoji.getEmoteId(character.normalizedName)).join(' ')}`;
 
     embedBuilder.addFields({
-      name: hitName + ' - ' + hitbox.name,
-      value: canText + '\n' + canNotText,
+      name: `${hitName  } - ${  hitbox.name}`,
+      value: `${canText  }\n${  canNotText}`,
     });
   }
 

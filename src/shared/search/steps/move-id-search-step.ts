@@ -1,10 +1,11 @@
 import { inject, injectable } from 'inversify';
-import { IntermediateSearchResult } from '../intermediate-search-result.js';
-import { SearchStepOrder } from '../search-step-order.js';
-import { SearchStep } from '../search-step.js';
+
 import { AliasParser } from '../../data/alias-parser.js';
 import { SearchResultType } from '../../models/search/search-result-type.js';
+import { IntermediateSearchResult } from '../intermediate-search-result.js';
 import { FightcoreMoveIdPrefix } from '../search-custom-prefixes.js';
+import { SearchStep } from '../search-step.js';
+import { SearchStepOrder } from '../search-step-order.js';
 
 @injectable()
 export class MoveIdSearchStep implements SearchStep {

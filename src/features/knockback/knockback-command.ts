@@ -1,11 +1,12 @@
-import { SlashCommandBuilder, CacheType, ChatInputCommandInteraction } from 'discord.js';
+import { CacheType, ChatInputCommandInteraction,SlashCommandBuilder } from 'discord.js';
 import { inject, injectable } from 'inversify';
+
+import { SearchableCommand } from '../../shared/commands/searchable-command.js';
 import { Loader } from '../../shared/data/loader.js';
 import { SearchResultType } from '../../shared/models/search/search-result-type.js';
-import { KnockbackEmbedCreator } from './knockback-embed-creator.js';
-import { LogSingleton } from '../../shared/utils/logs-singleton.js';
-import { SearchableCommand } from '../../shared/commands/searchable-command.js';
 import { FullSearch } from '../../shared/search/full-search.js';
+import { LogSingleton } from '../../shared/utils/logs-singleton.js';
+import { KnockbackEmbedCreator } from './knockback-embed-creator.js';
 
 @injectable()
 export abstract class KnockbackCommand extends SearchableCommand {
@@ -42,7 +43,7 @@ export abstract class KnockbackCommand extends SearchableCommand {
     });
   }
 
-  async handleCommand(interaction: ChatInputCommandInteraction<CacheType>): Promise<void> {
+  async handleCommand(interaction: ChatInputCommandInteraction): Promise<void> {
     const logger = LogSingleton.createContextLogger(interaction);
     const searchResult = await this.getSearchResultOrNull(interaction);
 
@@ -61,12 +62,12 @@ export abstract class KnockbackCommand extends SearchableCommand {
     }
 
     logger.info(`Replying with knockback information for {character} and {move}`, {
-      character: searchResult.character!.name,
-      move: searchResult.move!.name,
+      character: searchResult.character.name,
+      move: searchResult.move.name,
       ...(targetCharacter && { target: targetCharacter.name }),
     });
 
-    const embeds = this.embedCreator.create(searchResult.character!, searchResult.move!, targetCharacter, this.loader);
+    const embeds = this.embedCreator.create(searchResult.character, searchResult.move, targetCharacter, this.loader);
     await interaction.reply({
       embeds: embeds,
     });

@@ -1,4 +1,5 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
+
 import { CustomInteractionType } from '../../../shared/interactions/custom-interaction-type.js';
 
 export function createAerialButtonComponent(moveId: number): ActionRowBuilder<ButtonBuilder> {

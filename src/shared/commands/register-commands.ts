@@ -1,6 +1,7 @@
 import { Client, REST, Routes } from 'discord.js';
 import { inject, injectable, multiInject } from 'inversify';
 import { Logger } from 'winston';
+
 import { Symbols } from '../config/symbols.js';
 import { Command } from './command.js';
 
@@ -35,7 +36,7 @@ export class RegisterCommands {
   private registerCommand(fullRoute: `/${string}`): Promise<unknown> {
     const rest = new REST({ version: '10' }).setToken(process.env.TOKEN ?? 'INVALID');
 
-    this.logger.info('Registering commands: ' + this.commands.flatMap((command) => command.commandNames));
+    this.logger.info(`Registering commands: ${  this.commands.flatMap((command) => command.commandNames)}`);
 
     return rest.put(fullRoute, {
       body: this.commands.flatMap((command) => command.builders),

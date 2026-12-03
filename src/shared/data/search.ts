@@ -1,15 +1,16 @@
+import { inject, injectable } from 'inversify';
 import { jaroWinkler } from 'jaro-winkler-typescript';
+
 import { Character } from '../models/character.js';
 import { Move } from '../models/move.js';
-import { DistanceResult } from './models/distance-result.js';
 import { MoveType } from '../models/move-type.js';
-import { AliasRecord } from './models/alias-record.js';
-import { AliasParser } from './alias-parser.js';
 import { SearchResultType } from '../models/search/search-result-type.js';
-import { MovesParser } from './moves-parser.js';
-import { inject, injectable } from 'inversify';
-import { Normalizer } from './normalizer.js';
 import { SearchResult } from '../search/search-result.js';
+import { AliasParser } from './alias-parser.js';
+import { AliasRecord } from './models/alias-record.js';
+import { DistanceResult } from './models/distance-result.js';
+import { MovesParser } from './moves-parser.js';
+import { Normalizer } from './normalizer.js';
 
 @injectable()
 export class Search {
@@ -328,7 +329,7 @@ export class Search {
     const matchingMoves = this.aliases
       // Filter out the null values and cast to a proper character.
       .filter((alias) => alias.character != null)
-      .map((alias) => alias.character as Character)
+      .map((alias) => alias.character!)
       // FlatMap all characters and moves to be within the same entry.
       .flatMap((character) =>
         character.moves

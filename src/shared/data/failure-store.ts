@@ -8,7 +8,7 @@ export class FailureStore {
     this.failures = new Map<string, string>();
 
     // Set an interval to clear the failures every hour.
-    setInterval(() => this.failures.clear(), 1000 * 60 * 60);
+    setInterval(() => { this.failures.clear(); }, 1000 * 60 * 60);
   }
 
   add(messageId: string, responseId: string): void {

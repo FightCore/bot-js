@@ -1,4 +1,5 @@
 import { Colors, EmbedBuilder } from 'discord.js';
+
 import { Character } from '../models/character.js';
 import { BaseEmbedCreator } from './base-embed-creator.js';
 

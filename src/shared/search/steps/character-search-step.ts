@@ -1,10 +1,11 @@
 import { inject, injectable } from 'inversify';
-import { SearchStep } from '../search-step.js';
-import { IntermediateSearchResult } from '../intermediate-search-result.js';
+import { jaroWinkler } from 'jaro-winkler-typescript';
+
 import { AliasParser } from '../../data/alias-parser.js';
 import { AliasRecord } from '../../data/models/alias-record.js';
-import { jaroWinkler } from 'jaro-winkler-typescript';
 import { SearchResultType } from '../../models/search/search-result-type.js';
+import { IntermediateSearchResult } from '../intermediate-search-result.js';
+import { SearchStep } from '../search-step.js';
 import { SearchStepOrder } from '../search-step-order.js';
 
 @injectable()

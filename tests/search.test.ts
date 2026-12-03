@@ -1,9 +1,11 @@
 import 'reflect-metadata';
+
+import { describe, expect, test } from 'vitest';
 import winston from 'winston';
+
+import { AliasParser } from '../src/shared/data/alias-parser.js';
 import { Loader } from '../src/shared/data/loader.js';
 import { Search } from '../src/shared/data/search.js';
-import { AliasParser } from '../src/shared/data/alias-parser.js';
-import { describe, expect, test } from 'vitest';
 import { SearchResultType } from '../src/shared/models/search/search-result-type.js';
 
 test('Ensure search works with characters', async () => {

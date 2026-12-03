@@ -61,5 +61,5 @@ export function createMoveDescription(move: Move): string {
     },
   ];
 
-  return BodyFormatter.create(properties) as string;
+  return BodyFormatter.create(properties)!;
 }

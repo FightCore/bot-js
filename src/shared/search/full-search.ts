@@ -1,11 +1,12 @@
 import { injectable, multiInject } from 'inversify';
-import { SearchStep } from './search-step.js';
-import { Search } from '../data/search.js';
-import { SearchResult } from './search-result.js';
-import { Character } from '../models/character.js';
+
 import { CleanMessage } from '../cleaning/clean-message.js';
-import { IntermediateSearchResult } from './intermediate-search-result.js';
+import { Search } from '../data/search.js';
+import { Character } from '../models/character.js';
 import { SearchResultType } from '../models/search/search-result-type.js';
+import { IntermediateSearchResult } from './intermediate-search-result.js';
+import { SearchResult } from './search-result.js';
+import { SearchStep } from './search-step.js';
 
 @injectable()
 export class FullSearch {

@@ -1,8 +1,9 @@
 import { inject, injectable } from 'inversify';
 import { Logger } from 'winston';
+
+import frameData from '../../assets/framedata.json' with { type: 'json' };
 import { Symbols } from '../config/symbols.js';
 import { Character } from '../models/character.js';
-import frameData from '../../assets/framedata.json' with { type: 'json' };
 
 @injectable()
 export class Loader {
@@ -11,7 +12,7 @@ export class Loader {
   private characters: Character[] | undefined;
 
   get data(): Character[] {
-    return this.characters as Character[];
+    return this.characters!;
   }
 
   async ensureLoaded(): Promise<void> {

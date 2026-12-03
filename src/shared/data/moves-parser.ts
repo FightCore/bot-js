@@ -3,7 +3,7 @@ import { MoveAlias } from './moves/move-alias.js';
 import { Normalizer } from './normalizer.js';
 
 export class MovesParser {
-  private static readonly moveAliases: MoveAlias[] = moves as MoveAlias[];
+  private static readonly moveAliases: MoveAlias[] = moves;
 
   public static search(query: string): string {
     // Filter out any non-alphanumeric characters from the query.

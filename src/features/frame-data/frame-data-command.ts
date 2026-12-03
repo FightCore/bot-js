@@ -1,10 +1,11 @@
-import { SlashCommandBuilder, CacheType, ChatInputCommandInteraction } from 'discord.js';
+import { CacheType, ChatInputCommandInteraction,SlashCommandBuilder } from 'discord.js';
 import { inject, injectable } from 'inversify';
-import { Loader } from '../../shared/data/loader.js';
-import { LogSingleton } from '../../shared/utils/logs-singleton.js';
+
 import { SearchableCommand } from '../../shared/commands/searchable-command.js';
-import { FullSearch } from '../../shared/search/full-search.js';
+import { Loader } from '../../shared/data/loader.js';
 import { SearchResultType } from '../../shared/models/search/search-result-type.js';
+import { FullSearch } from '../../shared/search/full-search.js';
+import { LogSingleton } from '../../shared/utils/logs-singleton.js';
 import { createMoveEmbedCreator } from './create-move-embed-creator.js';
 
 @injectable()
@@ -35,7 +36,7 @@ export class FrameDataCommand extends SearchableCommand {
       );
     return [builder];
   }
-  async handleCommand(interaction: ChatInputCommandInteraction<CacheType>): Promise<void> {
+  async handleCommand(interaction: ChatInputCommandInteraction): Promise<void> {
     const logger = LogSingleton.createContextLogger(interaction);
     const searchResult = await this.getSearchResultOrNull(interaction);
 
@@ -45,8 +46,8 @@ export class FrameDataCommand extends SearchableCommand {
 
     const embedCreator = createMoveEmbedCreator(searchResult.move, searchResult.character);
     logger.info(`Replying with {character} and {move}`, {
-      character: searchResult.character!.name,
-      move: searchResult.move!.name,
+      character: searchResult.character.name,
+      move: searchResult.move.name,
     });
     await interaction.reply({
       embeds: embedCreator.createEmbed(),

@@ -1,22 +1,23 @@
 import { Client, Message, MessageFlags, StageChannel } from 'discord.js';
 import { inject, injectable } from 'inversify';
 import { Logger } from 'winston';
-import { Symbols } from '../config/symbols.js';
-import { FailureStore } from '../data/failure-store.js';
+
 import { CharacterEmbedCreator } from '../../features/character/character-embed-creator.js';
-import { HelpEmbedCreator } from '../embeds/help-embed-creator.js';
-import { MoveListEmbedCreator } from '../../features/frame-data/move-list-embed-creator.js';
-import { NotFoundEmbedCreator } from '../embeds/not-found-embed-creator.js';
-import { SearchResultType } from '../models/search/search-result-type.js';
-import { MessageCleaner } from '../utils/message-cleaner.js';
-import { BaseInteractionHandler } from './base-interaction-handler.js';
-import { RoleEmbedCreator } from '../embeds/role-embed-creator.js';
-import { LogSingleton } from '../utils/logs-singleton.js';
-import { SearchResult } from '../search/search-result.js';
-import { FullSearch } from '../search/full-search.js';
-import { MentionEmbedCreator } from '../embeds/mention-embed-creator.js';
 import { createMoveEmbedCreator } from '../../features/frame-data/create-move-embed-creator.js';
 import { MoveEmbedCreator } from '../../features/frame-data/move-embed-creator.js';
+import { MoveListEmbedCreator } from '../../features/frame-data/move-list-embed-creator.js';
+import { Symbols } from '../config/symbols.js';
+import { FailureStore } from '../data/failure-store.js';
+import { HelpEmbedCreator } from '../embeds/help-embed-creator.js';
+import { MentionEmbedCreator } from '../embeds/mention-embed-creator.js';
+import { NotFoundEmbedCreator } from '../embeds/not-found-embed-creator.js';
+import { RoleEmbedCreator } from '../embeds/role-embed-creator.js';
+import { SearchResultType } from '../models/search/search-result-type.js';
+import { FullSearch } from '../search/full-search.js';
+import { SearchResult } from '../search/search-result.js';
+import { LogSingleton } from '../utils/logs-singleton.js';
+import { MessageCleaner } from '../utils/message-cleaner.js';
+import { BaseInteractionHandler } from './base-interaction-handler.js';
 
 @injectable()
 export class MessageInteractionHandler extends BaseInteractionHandler {
@@ -196,7 +197,7 @@ export class MessageInteractionHandler extends BaseInteractionHandler {
     }
 
     if (content.length > 75) {
-      content = content.substring(0, 75) + '...';
+      content = `${content.substring(0, 75)  }...`;
     }
 
     content = MessageCleaner.removeIllegalCharacters(content);

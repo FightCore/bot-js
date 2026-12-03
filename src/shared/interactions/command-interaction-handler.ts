@@ -1,12 +1,13 @@
 import { CommandInteraction } from 'discord.js';
 import { inject, injectable, multiInject } from 'inversify';
 import { Logger } from 'winston';
-import { Symbols } from '../config/symbols.js';
+
 import { Command } from '../commands/command.js';
-import { BaseInteractionHandler } from './base-interaction-handler.js';
+import { Symbols } from '../config/symbols.js';
 import { FailureStore } from '../data/failure-store.js';
-import { LogSingleton } from '../utils/logs-singleton.js';
 import { FullSearch } from '../search/full-search.js';
+import { LogSingleton } from '../utils/logs-singleton.js';
+import { BaseInteractionHandler } from './base-interaction-handler.js';
 
 @injectable()
 export class CommandInteractionHandler extends BaseInteractionHandler {

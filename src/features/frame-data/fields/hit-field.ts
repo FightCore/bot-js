@@ -1,4 +1,5 @@
 import { APIEmbedField } from 'discord.js';
+
 import { BodyFormatter } from '../../../shared/embeds/formatting/body-formatter.js';
 import { LineProperty } from '../../../shared/embeds/formatting/line-property.js';
 import { Hitbox } from '../../../shared/models/hitbox.js';
@@ -30,19 +31,19 @@ export function getHitName(hit: ExpandedHit): string {
 export function createHitField(hit: ExpandedHit, move: Move): APIEmbedField {
   let text = '';
   if (hit.timings.length > 1) {
-    text += '**Hits**: ' + hit.timings.join(', ') + '\n';
+    text += `**Hits**: ${  hit.timings.join(', ')  }\n`;
   }
 
   text += formatHitboxes(hit.hitboxes);
 
   const hitlagInfo = HitlagFieldCreator.createHitlagFields(hit.hitboxes);
   if (hitlagInfo) {
-    text += '\n' + hitlagInfo;
+    text += `\n${  hitlagInfo}`;
   }
 
   const shieldAdvantageInfo = ShieldAdvantageFieldCreator.createShieldAdvantageField(hit.hitboxes, move);
   if (shieldAdvantageInfo) {
-    text += '\n' + shieldAdvantageInfo;
+    text += `\n${  shieldAdvantageInfo}`;
   }
 
   return {
@@ -93,5 +94,5 @@ function formatHitboxes(hitboxes: Hitbox[]): string {
     },
   ];
 
-  return BodyFormatter.create(properties) as string;
+  return BodyFormatter.create(properties)!;
 }

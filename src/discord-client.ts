@@ -1,14 +1,15 @@
-import { Message, Client, Interaction, PartialMessage, Partials, GatewayIntentBits, Events } from 'discord.js';
+import { Client, Events,GatewayIntentBits, Interaction, Message, PartialMessage, Partials } from 'discord.js';
 import { Container, inject, injectable } from 'inversify';
 import { Logger } from 'winston';
+
 import { RegisterCommands } from './shared/commands/register-commands.js';
 import { Symbols } from './shared/config/symbols.js';
 import { FailureStore } from './shared/data/failure-store.js';
 import { Loader } from './shared/data/loader.js';
+import { AutoCompleteInteractionHandler } from './shared/interactions/auto-complete-interaction-handler.js';
 import { CommandInteractionHandler } from './shared/interactions/command-interaction-handler.js';
 import { ComponentInteractionHandler } from './shared/interactions/component-interaction-handler.js';
 import { MessageInteractionHandler } from './shared/interactions/message-interaction-handler.js';
-import { AutoCompleteInteractionHandler } from './shared/interactions/auto-complete-interaction-handler.js';
 
 @injectable()
 export class DiscordClient {
@@ -86,19 +87,19 @@ export class DiscordClient {
     }
   }
 
-  private async handleMessage(message: Message<boolean> | PartialMessage): Promise<void> {
+  private async handleMessage(message: Message | PartialMessage): Promise<void> {
     const handler = this.container.get<MessageInteractionHandler>(MessageInteractionHandler);
-    await handler.handleMessage(message as Message<boolean>, false);
+    await handler.handleMessage(message as Message, false);
   }
 
   private async handleMessageUpdate(
-    _oldMessage: Message<boolean> | PartialMessage,
-    newMessage: Message<boolean> | PartialMessage
+    _oldMessage: Message | PartialMessage,
+    newMessage: Message | PartialMessage
   ): Promise<void> {
     if (!this.failureStore.contains(newMessage.id)) {
       return;
     }
     const handler = this.container.get<MessageInteractionHandler>(MessageInteractionHandler);
-    await handler.handleMessage(newMessage as Message<boolean>, true);
+    await handler.handleMessage(newMessage as Message, true);
   }
 }

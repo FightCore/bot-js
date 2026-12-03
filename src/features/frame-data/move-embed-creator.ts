@@ -6,10 +6,11 @@ import {
   EmbedBuilder,
   StringSelectMenuBuilder,
 } from 'discord.js';
+
 import { BaseEmbedCreator } from '../../shared/embeds/base-embed-creator.js';
 import { Character } from '../../shared/models/character.js';
-import { MoveType } from '../../shared/models/move-type.js';
 import { Move } from '../../shared/models/move.js';
+import { MoveType } from '../../shared/models/move-type.js';
 import { getMoveLink } from '../../shared/utils/fightcore-link.js';
 import { ExpandedHit, processDuplicateHitboxes, processDuplicateHits } from '../../shared/utils/hitbox-utils.js';
 import { versionNumber } from '../../shared/version-number.js';
@@ -58,7 +59,7 @@ export class MoveEmbedCreator extends BaseEmbedCreator {
     }
 
     if (this.move.gifUrl) {
-      moveEmbed.setImage(this.move.gifUrl + `?version=${versionNumber}`);
+      moveEmbed.setImage(`${this.move.gifUrl  }?version=${versionNumber}`);
     } else {
       moveEmbed.addFields({
         name: 'No GIF available',
@@ -107,7 +108,7 @@ export class MoveEmbedCreator extends BaseEmbedCreator {
       return undefined;
     }
 
-    const aerialName = 'a' + this.move.normalizedName;
+    const aerialName = `a${  this.move.normalizedName}`;
     if (possibleMoves?.some((move) => move.normalizedName === aerialName)) {
       return undefined;
     }

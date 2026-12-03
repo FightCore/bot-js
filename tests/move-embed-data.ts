@@ -1,5 +1,5 @@
-import { Move } from '../src/shared/models/move.js';
 import { Character } from '../src/shared/models/character.js';
+import { Move } from '../src/shared/models/move.js';
 import { versionNumber } from '../src/shared/version-number.js';
 
 export function getMarth(): Character {

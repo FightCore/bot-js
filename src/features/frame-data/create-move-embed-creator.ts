@@ -1,6 +1,6 @@
 import { Character } from '../../shared/models/character.js';
 import { Move } from '../../shared/models/move.js';
-import { processDuplicateHits, processDuplicateHitboxes } from '../../shared/utils/hitbox-utils.js';
+import { processDuplicateHitboxes,processDuplicateHits } from '../../shared/utils/hitbox-utils.js';
 import { MoveEmbedCreator } from './move-embed-creator.js';
 import { MoveEmbedOptions } from './move-embed-options.js';
 

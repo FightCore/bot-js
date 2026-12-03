@@ -1,12 +1,13 @@
 import { ChatInputCommandInteraction, InteractionResponse, SlashCommandBuilder } from 'discord.js';
 import { injectable } from 'inversify';
-import { Command } from './command.js';
-import { SearchResultType } from '../models/search/search-result-type.js';
+
 import { NotFoundEmbedCreator } from '../embeds/not-found-embed-creator.js';
-import { MessageCleaner } from '../utils/message-cleaner.js';
-import { LogSingleton } from '../utils/logs-singleton.js';
+import { SearchResultType } from '../models/search/search-result-type.js';
 import { FullSearch } from '../search/full-search.js';
 import { SearchResult } from '../search/search-result.js';
+import { LogSingleton } from '../utils/logs-singleton.js';
+import { MessageCleaner } from '../utils/message-cleaner.js';
+import { Command } from './command.js';
 
 const MAX_CONTENT_LENGTH = 75;
 
@@ -44,7 +45,7 @@ export abstract class SearchableCommand implements Command {
     const logger = LogSingleton.createContextLogger(interaction);
 
     if (content.length > MAX_CONTENT_LENGTH) {
-      content = content.substring(0, MAX_CONTENT_LENGTH) + '...';
+      content = `${content.substring(0, MAX_CONTENT_LENGTH)  }...`;
     }
 
     content = MessageCleaner.removeIllegalCharacters(content);
@@ -53,7 +54,7 @@ export abstract class SearchableCommand implements Command {
 
     const embeds =
       searchResult.type === SearchResultType.MoveNotFound
-        ? NotFoundEmbedCreator.createMoveNotFoundEmbed(searchResult.character!, content)
+        ? NotFoundEmbedCreator.createMoveNotFoundEmbed(searchResult.character, content)
         : NotFoundEmbedCreator.createNotFoundEmbed(content);
 
     return interaction.reply({ embeds });

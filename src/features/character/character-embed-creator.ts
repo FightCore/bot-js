@@ -1,14 +1,15 @@
 import { APIEmbedField, ColorResolvable, EmbedBuilder } from 'discord.js';
-import { Character } from '../../shared/models/character.js';
-import { CharacterStatistics } from '../../shared/models/character-statistics.js';
+
 import { BaseEmbedCreator } from '../../shared/embeds/base-embed-creator.js';
 import { BodyFormatter } from '../../shared/embeds/formatting/body-formatter.js';
+import { Character } from '../../shared/models/character.js';
+import { CharacterStatistics } from '../../shared/models/character-statistics.js';
 
 export class CharacterEmbedCreator extends BaseEmbedCreator {
   public static createCharacterEmbed(character: Character): EmbedBuilder[] {
     const color = (process.env.EMBED_COLOR as ColorResolvable) ?? '#a9e5fd';
     const embed = this.baseEmbed()
-      .setTitle(`${character.name}`)
+      .setTitle(character.name)
       .setColor(color)
       .addFields([this.groundMovement(character.characterStatistics), this.frameData(character.characterStatistics)]);
     // Return the embed inside of an array.
@@ -32,7 +33,7 @@ export class CharacterEmbedCreator extends BaseEmbedCreator {
     ];
     return {
       name: 'Ground movement',
-      value: BodyFormatter.create(properties) as string,
+      value: BodyFormatter.create(properties)!,
       inline: true,
     };
   }
@@ -46,7 +47,7 @@ export class CharacterEmbedCreator extends BaseEmbedCreator {
     ];
     return {
       name: 'Frame data',
-      value: BodyFormatter.create(properties) as string,
+      value: BodyFormatter.create(properties)!,
       inline: true,
     };
   }

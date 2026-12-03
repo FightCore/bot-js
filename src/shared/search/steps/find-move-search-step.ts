@@ -1,16 +1,18 @@
+import assert from 'node:assert';
+
 import { inject, injectable } from 'inversify';
-import { SearchStep } from '../search-step.js';
-import { IntermediateSearchResult } from '../intermediate-search-result.js';
+import { jaroWinkler } from 'jaro-winkler-typescript';
+
 import { AliasParser } from '../../data/alias-parser.js';
 import { AliasRecord } from '../../data/models/alias-record.js';
-import assert from 'node:assert';
-import { jaroWinkler } from 'jaro-winkler-typescript';
-import { SearchResultType } from '../../models/search/search-result-type.js';
 import { DistanceResult } from '../../data/models/distance-result.js';
-import { Move } from '../../models/move.js';
+import { MovesParser } from '../../data/moves-parser.js';
 import { Normalizer } from '../../data/normalizer.js';
 import { Character } from '../../models/character.js';
-import { MovesParser } from '../../data/moves-parser.js';
+import { Move } from '../../models/move.js';
+import { SearchResultType } from '../../models/search/search-result-type.js';
+import { IntermediateSearchResult } from '../intermediate-search-result.js';
+import { SearchStep } from '../search-step.js';
 import { SearchStepOrder } from '../search-step-order.js';
 
 @injectable()

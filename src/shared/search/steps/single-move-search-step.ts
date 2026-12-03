@@ -1,15 +1,16 @@
 import { inject, injectable } from 'inversify';
-import { SearchStep } from '../search-step.js';
-import { IntermediateSearchResult } from '../intermediate-search-result.js';
+import { jaroWinkler } from 'jaro-winkler-typescript';
+
 import { AliasParser } from '../../data/alias-parser.js';
 import { AliasRecord } from '../../data/models/alias-record.js';
 import { MovesParser } from '../../data/moves-parser.js';
-import { jaroWinkler } from 'jaro-winkler-typescript';
-import { SearchResultType } from '../../models/search/search-result-type.js';
-import { Character } from '../../models/character.js';
-import { MoveType } from '../../models/move-type.js';
-import { Move } from '../../models/move.js';
 import { Normalizer } from '../../data/normalizer.js';
+import { Character } from '../../models/character.js';
+import { Move } from '../../models/move.js';
+import { MoveType } from '../../models/move-type.js';
+import { SearchResultType } from '../../models/search/search-result-type.js';
+import { IntermediateSearchResult } from '../intermediate-search-result.js';
+import { SearchStep } from '../search-step.js';
 import { SearchStepOrder } from '../search-step-order.js';
 
 @injectable()
@@ -67,7 +68,7 @@ export class SingleMoveSearchStep implements SearchStep {
     const matchingMoves = this.aliases
       // Filter out the null values and cast to a proper character.
       .filter((alias) => alias.character != null)
-      .map((alias) => alias.character as Character)
+      .map((alias) => alias.character!)
       // FlatMap all characters and moves to be within the same entry.
       .flatMap((character) =>
         character.moves

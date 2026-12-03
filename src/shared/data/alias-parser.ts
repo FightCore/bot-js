@@ -1,7 +1,8 @@
+import { inject, injectable } from 'inversify';
+
+import moveData from '../../assets/names.json' with { type: 'json' };
 import { Loader } from './loader.js';
 import { AliasRecord } from './models/alias-record.js';
-import moveData from '../../assets/names.json' with { type: 'json' };
-import { inject, injectable } from 'inversify';
 
 @injectable()
 export class AliasParser {

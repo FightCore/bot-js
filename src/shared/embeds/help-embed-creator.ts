@@ -1,4 +1,5 @@
 import { APIEmbedField, EmbedBuilder } from 'discord.js';
+
 import { BaseEmbedCreator } from './base-embed-creator.js';
 
 export class HelpEmbedCreator extends BaseEmbedCreator {
