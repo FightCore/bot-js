@@ -22,6 +22,7 @@ import { HitlagFieldCreator } from './field-creator/hitlag-field-creator.js';
 import { ShieldAdvantageFieldCreator } from './field-creator/shield-advantage-field-creator.js';
 import { MoveEmbedCreator } from './move-embed-creator.js';
 import { createHitSelectInteractionId } from '../../shared/interactions/create-interaction-id.js';
+import { CustomInteractionType } from '../../shared/interactions/custom-interaction-types.js';
 
 export class SeparateHitboxMoveEmbedCreator extends BaseEmbedCreator implements MoveEmbedCreator {
   private readonly embedColor: ColorResolvable;
@@ -88,7 +89,7 @@ export class SeparateHitboxMoveEmbedCreator extends BaseEmbedCreator implements 
       new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
         new StringSelectMenuBuilder()
           // Set the select id to later query for.
-          .setCustomId('select')
+          .setCustomId(CustomInteractionType.HitSelect)
           .setPlaceholder('Select the hitbox.')
           // Add options for each possible move.
           .addOptions(
@@ -113,7 +114,7 @@ export class SeparateHitboxMoveEmbedCreator extends BaseEmbedCreator implements 
         new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
           new StringSelectMenuBuilder()
             // Set the select id to later query for.
-            .setCustomId('select')
+            .setCustomId(CustomInteractionType.CorrectMove)
             .setPlaceholder('Select the correct move.')
             // Add options for each possible move.
             .addOptions(
