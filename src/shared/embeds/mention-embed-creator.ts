@@ -20,6 +20,8 @@ export class MentionEmbedCreator extends BaseEmbedCreator {
       },
     ];
 
-    return [this.baseEmbed().setTitle('?c will no longer work in the future').addFields(moveEmbedFields).setColor('Red')];
+    return [
+      this.baseEmbed().setTitle('?c will no longer work in the future').addFields(moveEmbedFields).setColor('Red'),
+    ];
   }
 }

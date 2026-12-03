@@ -41,14 +41,17 @@ describe('Ensure move search works with different cases', () => {
     ['rest', 'Jigglypuff', 'Rest'],
   ];
 
-  test.each(cases)('Ensure move search works for %s', async (query: string, expectedCharacter: string, expectedMove: string) => {
-    const search = await setupSearch();
-    const move = search.search(query);
-    expect(move).toBeDefined();
-    expect(move.type).toBe(SearchResultType.Move);
-    expect(move.move.name).toBe(expectedMove);
-    expect(move.character.name).toBe(expectedCharacter);
-  });
+  test.each(cases)(
+    'Ensure move search works for %s',
+    async (query: string, expectedCharacter: string, expectedMove: string) => {
+      const search = await setupSearch();
+      const move = search.search(query);
+      expect(move).toBeDefined();
+      expect(move.type).toBe(SearchResultType.Move);
+      expect(move.move.name).toBe(expectedMove);
+      expect(move.character.name).toBe(expectedCharacter);
+    }
+  );
 });
 
 describe('Ensure character aliases resolve to the correct character', () => {

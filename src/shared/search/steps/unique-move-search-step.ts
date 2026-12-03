@@ -28,7 +28,9 @@ export class UniqueMoveSearchStep implements SearchStep {
       return null;
     }
 
-    const alias = this.aliasParser.aliases.find((alias) => alias.character?.moves?.some((m) => m.id === uniqueMove.moveId));
+    const alias = this.aliasParser.aliases.find((alias) =>
+      alias.character?.moves?.some((m) => m.id === uniqueMove.moveId)
+    );
     if (!alias) {
       return null;
     }

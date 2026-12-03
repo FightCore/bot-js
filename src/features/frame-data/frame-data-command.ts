@@ -24,7 +24,11 @@ export class FrameDataCommand extends SearchableCommand {
       .setName('framedata')
       .setDescription('Get the frame data from the specified character and move')
       .addStringOption((option) =>
-        option.setName('character').setDescription('The character to get the move for').setRequired(true).setAutocomplete(true)
+        option
+          .setName('character')
+          .setDescription('The character to get the move for')
+          .setRequired(true)
+          .setAutocomplete(true)
       )
       .addStringOption((option) =>
         option.setName('move').setDescription('The move to look for').setRequired(true).setAutocomplete(true)

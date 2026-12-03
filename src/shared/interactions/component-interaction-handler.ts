@@ -27,7 +27,10 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
       isFromOriginalUser = true;
     }
 
-    if (interaction.message.interactionMetadata && interaction.message.interactionMetadata.user?.id === interaction.user.id) {
+    if (
+      interaction.message.interactionMetadata &&
+      interaction.message.interactionMetadata.user?.id === interaction.user.id
+    ) {
       isFromOriginalUser = true;
     }
 
@@ -44,7 +47,11 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
           return;
         }
 
-        embedCreator = createMoveEmbedCreator(characterMove.move, characterMove.character, parseMoveEmbedOptions(sections));
+        embedCreator = createMoveEmbedCreator(
+          characterMove.move,
+          characterMove.character,
+          parseMoveEmbedOptions(sections)
+        );
         break;
       }
       case CustomInteractionType.CorrectMove:

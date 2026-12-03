@@ -71,7 +71,9 @@ function formatHitboxes(hitboxes: Hitbox[]): string {
     {
       title: 'Effect',
       // Filter out the "Normal" effects cause they don't say anything.
-      value: sortedHitboxes.map((hitbox) => (hitbox.effect === 'Normal' || hitbox.effect == '' ? null : hitbox.effect)).join('/'),
+      value: sortedHitboxes
+        .map((hitbox) => (hitbox.effect === 'Normal' || hitbox.effect == '' ? null : hitbox.effect))
+        .join('/'),
     },
     {
       title: 'Base knockback',

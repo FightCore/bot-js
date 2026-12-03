@@ -40,7 +40,12 @@ export abstract class KnockbackEmbedCreator extends BaseEmbedCreator {
     return this.createForAll(character, move, embedCreator, dataLoader);
   }
 
-  private createForTarget(character: Character, move: Move, target: Character, embedBuilder: EmbedBuilder): EmbedBuilder[] {
+  private createForTarget(
+    character: Character,
+    move: Move,
+    target: Character,
+    embedBuilder: EmbedBuilder
+  ): EmbedBuilder[] {
     const hitboxMap = new Map<string, string>();
     const characterEmote = CharacterEmoji.getEmoteId(character.normalizedName);
     const targetEmote = CharacterEmoji.getEmoteId(target.normalizedName);
@@ -81,7 +86,12 @@ export abstract class KnockbackEmbedCreator extends BaseEmbedCreator {
     return [embedBuilder];
   }
 
-  private createForAll(character: Character, move: Move, embedBuilder: EmbedBuilder, dataLoader: Loader): EmbedBuilder[] {
+  private createForAll(
+    character: Character,
+    move: Move,
+    embedBuilder: EmbedBuilder,
+    dataLoader: Loader
+  ): EmbedBuilder[] {
     const characterEmote = CharacterEmoji.getEmoteId(character.normalizedName);
     embedBuilder.setTitle(`${characterEmote} ${character.name} - ${move.name}`);
 

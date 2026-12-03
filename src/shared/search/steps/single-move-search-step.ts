@@ -109,7 +109,11 @@ export class SingleMoveSearchStep implements SearchStep {
     if (doNormalizedName) {
       highestDistance = jaroWinkler(move.normalizedName, query, this.distanceConfiguration);
 
-      const normalizedQueryDistance = jaroWinkler(move.normalizedName, Normalizer.normalize(query), this.distanceConfiguration);
+      const normalizedQueryDistance = jaroWinkler(
+        move.normalizedName,
+        Normalizer.normalize(query),
+        this.distanceConfiguration
+      );
 
       if (normalizedQueryDistance > highestDistance) {
         highestDistance = normalizedQueryDistance;

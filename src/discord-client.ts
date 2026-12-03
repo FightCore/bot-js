@@ -51,7 +51,8 @@ export class DiscordClient {
   private async handleInteraction(interaction: Interaction): Promise<void> {
     const commandInteractionHandler = this.container.get<CommandInteractionHandler>(CommandInteractionHandler);
     const componentInteractionHandler = this.container.get<ComponentInteractionHandler>(ComponentInteractionHandler);
-    const autoCompleteInteractionHandler = this.container.get<AutoCompleteInteractionHandler>(AutoCompleteInteractionHandler);
+    const autoCompleteInteractionHandler =
+      this.container.get<AutoCompleteInteractionHandler>(AutoCompleteInteractionHandler);
     try {
       if (
         !interaction.isButton() &&

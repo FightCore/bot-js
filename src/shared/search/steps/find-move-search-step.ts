@@ -35,7 +35,9 @@ export class FindMoveSearchStep implements SearchStep {
       return null;
     }
 
-    const alias = this.aliases.find((alias) => alias.character?.normalizedName === searchResult.character?.normalizedName);
+    const alias = this.aliases.find(
+      (alias) => alias.character?.normalizedName === searchResult.character?.normalizedName
+    );
     if (!alias) {
       assert(false, `Alias not found for character ${searchResult.character?.normalizedName}`);
     }
@@ -75,7 +77,14 @@ export class FindMoveSearchStep implements SearchStep {
       // The distance between the move and the query is perfect and we can return
       // it with full confidence.
       if (distance === 1) {
-        return { type: SearchResultType.Move, character: character, move: move, possibleMoves: [], remainder: '', isFinal: true };
+        return {
+          type: SearchResultType.Move,
+          character: character,
+          move: move,
+          possibleMoves: [],
+          remainder: '',
+          isFinal: true,
+        };
       }
 
       // Distance isn't perfect but above the threshold, so we can add it to the list.
@@ -85,7 +94,13 @@ export class FindMoveSearchStep implements SearchStep {
     foundMoves.sort(this.sortDistanceResults);
 
     if (foundMoves.length === 0) {
-      return { type: SearchResultType.MoveNotFound, character: character, possibleMoves: [], remainder: '', isFinal: true };
+      return {
+        type: SearchResultType.MoveNotFound,
+        character: character,
+        possibleMoves: [],
+        remainder: '',
+        isFinal: true,
+      };
     }
 
     if (foundMoves.length == 2 && foundMoves[0].move.normalizedName === 'upb') {
@@ -122,7 +137,11 @@ export class FindMoveSearchStep implements SearchStep {
     if (doNormalizedName) {
       highestDistance = jaroWinkler(move.normalizedName, query, this.distanceConfiguration);
 
-      const normalizedQueryDistance = jaroWinkler(move.normalizedName, Normalizer.normalize(query), this.distanceConfiguration);
+      const normalizedQueryDistance = jaroWinkler(
+        move.normalizedName,
+        Normalizer.normalize(query),
+        this.distanceConfiguration
+      );
 
       if (normalizedQueryDistance > highestDistance) {
         highestDistance = normalizedQueryDistance;

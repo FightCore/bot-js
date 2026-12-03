@@ -8,7 +8,10 @@ import { Move } from '../../../shared/models/move.js';
  * @return {Move} The modified move object.
  */
 export function fixUniqueMoves(move: Move, character: Character): Move {
-  if ((move.normalizedName === 'neutralb' || move.normalizedName === 'aneutralb') && character.normalizedName === 'ness') {
+  if (
+    (move.normalizedName === 'neutralb' || move.normalizedName === 'aneutralb') &&
+    character.normalizedName === 'ness'
+  ) {
     return fixNessNeutralB(move);
   }
   if (move.normalizedName == 'nessspecial' && character.normalizedName === 'kirby') {

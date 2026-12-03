@@ -32,7 +32,10 @@ export class CharacterSearchStep implements SearchStep {
       // Edge case:
       // The algorithm correctly assumes Young to be young link but doesn't remove the Link part.
       // Remove the link part manually ourselves to ensure searches work.
-      if (aliasSearchResult.record.character.normalizedName === 'younglink' && aliasSearchResult.remainder.includes('link')) {
+      if (
+        aliasSearchResult.record.character.normalizedName === 'younglink' &&
+        aliasSearchResult.remainder.includes('link')
+      ) {
         aliasSearchResult.remainder = aliasSearchResult.remainder.replace('link', '');
       }
 

@@ -4,7 +4,11 @@ import { processDuplicateHits, processDuplicateHitboxes } from '../../shared/uti
 import { MoveEmbedCreator } from './move-embed-creator.js';
 import { MoveEmbedOptions } from './move-embed-options.js';
 
-export function createMoveEmbedCreator(move: Move, character: Character, options: MoveEmbedOptions = {}): MoveEmbedCreator {
+export function createMoveEmbedCreator(
+  move: Move,
+  character: Character,
+  options: MoveEmbedOptions = {}
+): MoveEmbedCreator {
   return new MoveEmbedCreator(move, character, {
     ...options,
     hitIndex: shouldSeparateHits(move) ? (options.hitIndex ?? 0) : undefined,

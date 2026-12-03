@@ -16,7 +16,14 @@ export function areAllHitboxesEqual(hitboxes: Hitbox[]): boolean {
 }
 
 export function areHitboxesEqual(hitboxOne: Hitbox, hitboxTwo: Hitbox): boolean {
-  const attributes: (keyof Hitbox)[] = ['angle', 'damage', 'baseKnockback', 'knockbackGrowth', 'setKnockback', 'effect'];
+  const attributes: (keyof Hitbox)[] = [
+    'angle',
+    'damage',
+    'baseKnockback',
+    'knockbackGrowth',
+    'setKnockback',
+    'effect',
+  ];
 
   for (const attribute of attributes) {
     if (hitboxOne[attribute] != hitboxTwo[attribute]) {

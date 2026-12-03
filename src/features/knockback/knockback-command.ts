@@ -26,7 +26,11 @@ export abstract class KnockbackCommand extends SearchableCommand {
         .setName(name)
         .setDescription('Get the crouch cancel info for a move')
         .addStringOption((option) =>
-          option.setName('character').setDescription('The character executing the move').setRequired(true).setAutocomplete(true)
+          option
+            .setName('character')
+            .setDescription('The character executing the move')
+            .setRequired(true)
+            .setAutocomplete(true)
         )
         .addStringOption((option) =>
           option.setName('move').setDescription('The move to look for').setRequired(true).setAutocomplete(true)

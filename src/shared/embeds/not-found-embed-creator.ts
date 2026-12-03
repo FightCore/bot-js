@@ -6,7 +6,9 @@ export class NotFoundEmbedCreator extends BaseEmbedCreator {
   public static createMoveNotFoundEmbed(character: Character, message: string): EmbedBuilder[] {
     const moveEmbed = this.baseEmbed()
       .setTitle(`Not found for: ${character.name}`)
-      .setDescription(`Nothing was found for the following search:\nCharacter: \`${character.name}\`\nMessage: \`${message}\``)
+      .setDescription(
+        `Nothing was found for the following search:\nCharacter: \`${character.name}\`\nMessage: \`${message}\``
+      )
       .setColor(Colors.Red);
 
     // Return the embed inside of an array.
