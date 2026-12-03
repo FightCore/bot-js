@@ -81,28 +81,6 @@ export class SeparateHitboxMoveEmbedCreator extends BaseEmbedCreator implements 
   public createComponents(possibleMoves?: Move[]): ActionRowBuilder<StringSelectMenuBuilder | ButtonBuilder>[] {
     const result: ActionRowBuilder<StringSelectMenuBuilder | ButtonBuilder>[] = [];
 
-    // Check if its a special
-    // Does not start with a (aerial moves always start with 'a' like 'aupb', 'asideb', etc)
-    if (
-      this.move.type === MoveType.special &&
-      !this.move.normalizedName.startsWith('a') &&
-      // Find the aerial move that corresponds with the provided grounded move.
-      this.character.moves.some(
-        (groundedMove) =>
-          groundedMove.normalizedName === 'a' + this.move.normalizedName &&
-          possibleMoves?.every((move) => move.normalizedName !== 'a' + this.move.normalizedName)
-      )
-    ) {
-      result.push(
-        new ActionRowBuilder<ButtonBuilder>().addComponents(
-          new ButtonBuilder()
-            .setCustomId(`${this.character.normalizedName} a${this.move.normalizedName}`)
-            .setLabel('Aerial version')
-            .setStyle(ButtonStyle.Primary)
-        )
-      );
-    }
-
     const hits = processDuplicateHits(processDuplicateHitboxes(this.move.hits));
 
     result.push(
@@ -148,6 +126,28 @@ export class SeparateHitboxMoveEmbedCreator extends BaseEmbedCreator implements 
                 };
               })
             )
+        )
+      );
+    }
+
+    // Check if its a special
+    // Does not start with a (aerial moves always start with 'a' like 'aupb', 'asideb', etc)
+    if (
+      this.move.type === MoveType.special &&
+      !this.move.normalizedName.startsWith('a') &&
+      // Find the aerial move that corresponds with the provided grounded move.
+      this.character.moves.some(
+        (groundedMove) =>
+          groundedMove.normalizedName === 'a' + this.move.normalizedName &&
+          possibleMoves?.every((move) => move.normalizedName !== 'a' + this.move.normalizedName)
+      )
+    ) {
+      result.push(
+        new ActionRowBuilder<ButtonBuilder>().addComponents(
+          new ButtonBuilder()
+            .setCustomId(`${this.character.normalizedName} a${this.move.normalizedName}`)
+            .setLabel('Aerial version')
+            .setStyle(ButtonStyle.Primary)
         )
       );
     }
