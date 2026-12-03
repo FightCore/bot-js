@@ -8,7 +8,7 @@
     "build": "tsc -p tsconfig-build.json",
     "start": "node --import dotenv/config ./build/index.js",
     "dev": "tsc -p tsconfig-build.json && node --import dotenv/config ./build/index.js",
-    "lint": "eslint src/**/*.ts",
+    "lint": "eslint src tests",
     "test": "vitest run"
   },
   "repository": {

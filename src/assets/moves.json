@@ -1,153 +1,78 @@
 [
-    {
-        "move": "neutralb",
-        "alias": [
-            "b",
-            "neutralspecial",
-            "nb",
-            "nspecial"
-        ]
-    },
-    {
-        "move": "neutraltech",
-        "alias": [
-            "tech",
-            "techinplace",
-            "techneutral",
-            "tip"
-        ]
-    },
-    {
-        "move": "ftechroll",
-        "alias": [
-            "techin",
-            "techforward",
-            "techforwards",
-            "forwardtech",
-            "forwardstech"
-        ]
-    },
-    {
-        "move": "btechroll",
-        "alias": [
-            "techout",
-            "techbackward",
-            "techbackwards",
-            "backwardtech",
-            "backwardstech",
-            "backtech",
-            "techback"
-        ]
-    },
-    {
-        "move": "fsmash",
-        "alias": [
-            "sidesmash"
-        ]
-    },
-    {
-        "move": "sideb",
-        "alias": [
-            "sidespecial"
-        ]
-    },
-    {
-        "move": "dowmb",
-        "alias": [
-            "downspecial",
-            "db"
-        ]
-    },
-    {
-        "move": "upb",
-        "alias": [
-            "upspecial",
-            "uspecial",
-            "ub",
-            "groundedupb"
-        ]
-    },
-    {
-        "move": "aneuralb",
-        "alias": [
-            "aerialneutralspecial",
-            "aerialnetrualb"
-        ]
-    },
-    {
-        "move": "asideb",
-        "alias": [
-            "aerialsidespecial",
-            "aerialsideb"
-        ]
-    },
-    {
-        "move": "aupb",
-        "alias": [
-            "aerialupspecial",
-            "aerialupb"
-        ]
-    },
-    {
-        "move": "grab",
-        "alias": [
-            "shieldgrab",
-            "standinggrab"
-        ]
-    },
-    {
-        "move": "forwardroll",
-        "alias": [
-            "froll",
-            "forwardsroll"
-        ]
-    },
-    {
-        "move": "backroll",
-        "alias": [
-            "broll",
-            "backwardroll"
-        ]
-    },
-    {
-        "move": "dair",
-        "alias": [
-            "stomp",
-            "drill"
-        ]
-    },
-    {
-        "move": "dashgrab",
-        "alias": [
-            "runninggrab",
-            "rgrab",
-            "rungrab",
-            "dgrab"
-        ]
-    },
-    {
-        "move": "bgetup",
-        "alias": [
-            "getupback"
-        ]
-    },
-    {
-        "move": "fgetup",
-        "alias": [
-            "getupattack",
-            "getupfront",
-            "getup",
-            "getupstomach",
-            "attackstomach"
-        ]
-    },
-    {
-        "move": "rjab",
-        "alias": [
-            "jabs",
-            "jabcombo",
-            "combojab",
-            "multijab"
-        ]
-    }
+  {
+    "move": "neutralb",
+    "alias": ["b", "neutralspecial", "nb", "nspecial"]
+  },
+  {
+    "move": "neutraltech",
+    "alias": ["tech", "techinplace", "techneutral", "tip"]
+  },
+  {
+    "move": "ftechroll",
+    "alias": ["techin", "techforward", "techforwards", "forwardtech", "forwardstech"]
+  },
+  {
+    "move": "btechroll",
+    "alias": ["techout", "techbackward", "techbackwards", "backwardtech", "backwardstech", "backtech", "techback"]
+  },
+  {
+    "move": "fsmash",
+    "alias": ["sidesmash"]
+  },
+  {
+    "move": "sideb",
+    "alias": ["sidespecial"]
+  },
+  {
+    "move": "dowmb",
+    "alias": ["downspecial", "db"]
+  },
+  {
+    "move": "upb",
+    "alias": ["upspecial", "uspecial", "ub", "groundedupb"]
+  },
+  {
+    "move": "aneuralb",
+    "alias": ["aerialneutralspecial", "aerialnetrualb"]
+  },
+  {
+    "move": "asideb",
+    "alias": ["aerialsidespecial", "aerialsideb"]
+  },
+  {
+    "move": "aupb",
+    "alias": ["aerialupspecial", "aerialupb"]
+  },
+  {
+    "move": "grab",
+    "alias": ["shieldgrab", "standinggrab"]
+  },
+  {
+    "move": "forwardroll",
+    "alias": ["froll", "forwardsroll"]
+  },
+  {
+    "move": "backroll",
+    "alias": ["broll", "backwardroll"]
+  },
+  {
+    "move": "dair",
+    "alias": ["stomp", "drill"]
+  },
+  {
+    "move": "dashgrab",
+    "alias": ["runninggrab", "rgrab", "rungrab", "dgrab"]
+  },
+  {
+    "move": "bgetup",
+    "alias": ["getupback"]
+  },
+  {
+    "move": "fgetup",
+    "alias": ["getupattack", "getupfront", "getup", "getupstomach", "attackstomach"]
+  },
+  {
+    "move": "rjab",
+    "alias": ["jabs", "jabcombo", "combojab", "multijab"]
+  }
 ]

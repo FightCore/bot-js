@@ -6,4 +6,7 @@ export default tseslint.config({ ignores: ['build/**'] }, js.configs.recommended
   languageOptions: {
     globals: globals.node,
   },
+  rules: {
+    curly: ['error', 'all'],
+  },
 });

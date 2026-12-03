@@ -11,6 +11,7 @@ import { createMoveEmbedCreator } from '../../features/frame-data/create-move-em
 import { CustomInteractionType } from './custom-interaction-type.js';
 import { MoveEmbedCreator } from '../../features/frame-data/move-embed-creator.js';
 import { FightcoreMoveIdPrefix } from '../search/search-custom-prefixes.js';
+import { parseMoveEmbedOptions } from './create-interaction-id.js';
 
 @injectable()
 export class ComponentInteractionHandler extends BaseInteractionHandler {
@@ -43,7 +44,7 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
           return;
         }
 
-        embedCreator = createMoveEmbedCreator(characterMove.move, characterMove.character, parseInt(sections[2]));
+        embedCreator = createMoveEmbedCreator(characterMove.move, characterMove.character, parseMoveEmbedOptions(sections));
         break;
       }
       case CustomInteractionType.CorrectMove:
@@ -72,7 +73,7 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
     if (isFromOriginalUser) {
       await interaction.update({
         embeds: embedCreator.createEmbed(),
-        components: embedCreator.addComponentsOnEdit() ? embedCreator.createComponents() : [],
+        components: embedCreator.createComponents(),
       });
       this.failureStore.remove(interaction.message.id);
     } else {
