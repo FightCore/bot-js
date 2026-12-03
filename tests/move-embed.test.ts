@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { MoveEmbedCreator } from '../src/features/frame-data/move-embed-creator.js';
+import { StandardMoveEmbedCreator } from '../src/features/frame-data/standard-move-embed-creator.js';
 import { createCharacter, createMove } from './create-data.js';
 import { versionNumber } from '../src/shared/version-number.js';
 import { getEmbedJson, getMarth, getMarthFTilt } from './move-embed-data.js';
@@ -12,7 +12,7 @@ test('Ensure correct gif is added to embed', async () => {
   const move = createMove();
   move.gifUrl = baseUrl;
 
-  const embedCreator = new MoveEmbedCreator(move, character);
+  const embedCreator = new StandardMoveEmbedCreator(move, character);
   const embeds = embedCreator.createEmbed();
   const embed = embeds[0];
 
@@ -33,7 +33,7 @@ test('Ensure link is correct', async () => {
   const move = createMove();
   move.id = moveId;
   move.normalizedName = moveName;
-  const embedCreator = new MoveEmbedCreator(move, character);
+  const embedCreator = new StandardMoveEmbedCreator(move, character);
   const embeds = embedCreator.createEmbed();
   const embed = embeds[0];
 
@@ -45,7 +45,7 @@ test('Ensure embeds are generated correctly', async () => {
   const marth = getMarth();
   const ftilt = getMarthFTilt();
 
-  const embedCreator = new MoveEmbedCreator(ftilt, marth);
+  const embedCreator = new StandardMoveEmbedCreator(ftilt, marth);
   const embeds = embedCreator.createEmbed();
   const embed = embeds[0];
   const embedJson = embed.toJSON();

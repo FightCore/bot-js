@@ -26,6 +26,7 @@ import { CharacterSearchStep } from './shared/search/steps/character-search-step
 import { MoveListSearchStep } from './shared/search/steps/move-list-search-step.js';
 import { SingleMoveSearchStep } from './shared/search/steps/single-move-search-step.js';
 import { FindMoveSearchStep } from './shared/search/steps/find-move-search-step.js';
+import { MoveIdSearchStep } from './shared/search/steps/move-id-search-step.js';
 
 const container = new Container();
 container.bind<FailureStore>(FailureStore).toSelf().inSingletonScope();
@@ -42,6 +43,7 @@ container.bind<SearchStep>('SearchSteps').to(CharacterSearchStep);
 container.bind<SearchStep>('SearchSteps').to(MoveListSearchStep);
 container.bind<SearchStep>('SearchSteps').to(SingleMoveSearchStep);
 container.bind<SearchStep>('SearchSteps').to(FindMoveSearchStep);
+container.bind<SearchStep>('SearchSteps').to(MoveIdSearchStep);
 
 container.bind<FullSearch>(FullSearch).toSelf().inSingletonScope();
 
