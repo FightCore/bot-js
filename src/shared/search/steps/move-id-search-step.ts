@@ -11,7 +11,7 @@ import { SearchStepOrder } from '../search-step-order.js';
 export class MoveIdSearchStep implements SearchStep {
   public constructor(@inject(AliasParser) private readonly aliasParser: AliasParser) {}
   public get order(): number {
-    return SearchStepOrder.Help;
+    return SearchStepOrder.MoveIdSearch;
   }
 
   public search(searchResult: IntermediateSearchResult): IntermediateSearchResult | null {
