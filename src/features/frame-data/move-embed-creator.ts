@@ -40,10 +40,20 @@ export class MoveEmbedCreator extends BaseEmbedCreator {
 
   public createEmbed(): EmbedBuilder[] {
     const moveEmbedFields: APIEmbedField[] = this.getShownHits().map((hit) => createHitField(hit, this.move));
+
+    const extraValues = [];
     if (this.move.gifUrl) {
+      extraValues.push('-# Hitbox Colors: id0=Red, id1=Green, id2=Purple, id3=Orange');
+    }
+
+    if (this.move.animationCredit) {
+      extraValues.push(`-# Animation by [${this.move.animationCredit.name}](${this.move.animationCredit.url})`);
+    }
+
+    if (extraValues.length > 0) {
       moveEmbedFields.push({
-        name: 'Hitbox Colors',
-        value: 'id0=Red, id1=Green, id2=Purple, id3=Orange',
+        name: '',
+        value: extraValues.join('\n'),
       });
     }
 
