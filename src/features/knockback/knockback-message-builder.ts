@@ -90,6 +90,13 @@ export function buildKnockbackMessage(
         new MediaGalleryItemBuilder().setURL(`${move.gifUrl}?version=${versionNumber}`)
       )
     );
+    if (move.animationCredit) {
+      container.addTextDisplayComponents(
+        new TextDisplayBuilder().setContent(
+          `-# Animation by [${move.animationCredit.name}](${move.animationCredit.url})`
+        )
+      );
+    }
   }
 
   container.addSeparatorComponents(new SeparatorBuilder().setSpacing(SeparatorSpacingSize.Small));
