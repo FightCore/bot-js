@@ -257,6 +257,7 @@ function createAllCharactersBody(rows: HitboxRow[], characters: Character[], inf
       }
     }
 
+    pushResults();
     skippedHits.push(row.hit.id);
 
     let index = 0;
@@ -265,11 +266,9 @@ function createAllCharactersBody(rows: HitboxRow[], characters: Character[], inf
       if (groups.size === 1) {
         blocks.push(`**${correspondingRow.label}**: ${[...groups.keys()][0]} for every character`);
       } else if (groups.size <= 3) {
-        pushResults();
         const lines = [...groups].map(([result, group]) => `${result}: ${group.map(emoteOrEmpty).join(' ')}`);
         blocks.push(`**${correspondingRow.label}**:\n${lines.join('\n')}`);
       } else {
-        pushResults();
         const cells = characters.map(
           (character) =>
             `${emoteOrEmpty(character)} ${getResultText(correspondingRow.hitbox, character, info).replace('Until ', '')}`
