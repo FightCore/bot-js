@@ -6,7 +6,8 @@ import { Loader } from '../../shared/data/loader.js';
 import { SearchResultType } from '../../shared/models/search/search-result-type.js';
 import { FullSearch } from '../../shared/search/full-search.js';
 import { LogSingleton } from '../../shared/utils/logs-singleton.js';
-import { KnockbackEmbedCreator } from './knockback-embed-creator.js';
+import { buildKnockbackMessage } from './knockback-message-builder.js';
+import { KnockbackMode, knockbackModes } from './knockback-mode.js';
 
 @injectable()
 export abstract class KnockbackCommand extends SearchableCommand {
@@ -17,7 +18,7 @@ export abstract class KnockbackCommand extends SearchableCommand {
     super(search);
   }
 
-  public abstract embedCreator: KnockbackEmbedCreator;
+  public abstract mode: KnockbackMode;
   public abstract get commandNames(): string[];
 
   public get builders(): SlashCommandBuilder[] {
@@ -25,7 +26,7 @@ export abstract class KnockbackCommand extends SearchableCommand {
       const builder = new SlashCommandBuilder();
       builder
         .setName(name)
-        .setDescription('Get the crouch cancel info for a move')
+        .setDescription(`Get the ${knockbackModes[this.mode].longTerm.toLowerCase()} info for a move`)
         .addStringOption((option) =>
           option
             .setName('character')
@@ -74,9 +75,14 @@ export abstract class KnockbackCommand extends SearchableCommand {
       ...(targetCharacter && { target: targetCharacter.name }),
     });
 
-    const embeds = this.embedCreator.create(searchResult.character, searchResult.move, targetCharacter, this.loader);
-    await interaction.reply({
-      embeds: embeds,
-    });
+    await interaction.reply(
+      buildKnockbackMessage(
+        searchResult.character,
+        searchResult.move,
+        this.mode,
+        targetCharacter,
+        this.loader.data.filter((character) => character.characterStatistics.weight > 0)
+      )
+    );
   }
 }

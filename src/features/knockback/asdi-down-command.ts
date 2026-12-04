@@ -1,10 +1,10 @@
 import { inject, injectable } from 'inversify';
 
+import { AsdiDownCommandNames } from '../../shared/commands/command-names.js';
 import { Loader } from '../../shared/data/loader.js';
 import { FullSearch } from '../../shared/search/full-search.js';
-import { ASDIDownEmbedCreator } from './asdi-down-embed-creator.js';
 import { KnockbackCommand } from './knockback-command.js';
-import { KnockbackEmbedCreator } from './knockback-embed-creator.js';
+import { KnockbackMode } from './knockback-mode.js';
 
 @injectable()
 export class ASDIDownCommand extends KnockbackCommand {
@@ -12,9 +12,9 @@ export class ASDIDownCommand extends KnockbackCommand {
     super(search, loader);
   }
 
-  public embedCreator: KnockbackEmbedCreator = new ASDIDownEmbedCreator();
+  public mode = KnockbackMode.AsdiDown;
 
   public get commandNames(): string[] {
-    return ['asdi'];
+    return AsdiDownCommandNames;
   }
 }
