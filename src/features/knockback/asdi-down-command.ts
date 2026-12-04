@@ -1,5 +1,6 @@
 import { inject, injectable } from 'inversify';
 
+import { AsdiDownCommandNames } from '../../shared/commands/command-names.js';
 import { Loader } from '../../shared/data/loader.js';
 import { FullSearch } from '../../shared/search/full-search.js';
 import { KnockbackCommand } from './knockback-command.js';
@@ -14,6 +15,6 @@ export class ASDIDownCommand extends KnockbackCommand {
   public mode = KnockbackMode.AsdiDown;
 
   public get commandNames(): string[] {
-    return ['asdi'];
+    return AsdiDownCommandNames;
   }
 }

@@ -2,6 +2,7 @@ import { ApplicationCommandOptionChoiceData, AutocompleteInteraction, Client } f
 import { inject, injectable } from 'inversify';
 import { Logger } from 'winston';
 
+import { AsdiDownCommandNames, CrouchCancelCommandNames } from '../commands/command-names.js';
 import { Symbols } from '../config/symbols.js';
 import { FailureStore } from '../data/failure-store.js';
 import { Loader } from '../data/loader.js';
@@ -32,10 +33,14 @@ export class AutoCompleteInteractionHandler extends BaseInteractionHandler {
     await this.handleCharacterInteraction(autoCompleteInteraction);
   }
 
+  private readonly hitboxBasedCommands = [...AsdiDownCommandNames, ...CrouchCancelCommandNames];
+
   private async handleMoveInteraction(autoCompleteInteraction: AutocompleteInteraction): Promise<void> {
     const focusedValue = autoCompleteInteraction.options.getFocused(true);
     const characterText = autoCompleteInteraction.options.getString('character', true);
     const result = this.search.search(`${characterText} ${focusedValue.value}`);
+
+    const isHitboxBased = this.hitboxBasedCommands.includes(autoCompleteInteraction.commandName);
 
     if (result.type === SearchResultType.Move) {
       let moves: Move[];
@@ -44,6 +49,11 @@ export class AutoCompleteInteractionHandler extends BaseInteractionHandler {
       } else {
         moves = [result.move];
       }
+
+      if (isHitboxBased) {
+        moves = moves.filter((move) => move.hits.some((hit) => hit.hitboxes.length > 0));
+      }
+
       await this.respond(
         autoCompleteInteraction,
         moves.map((move) => ({
