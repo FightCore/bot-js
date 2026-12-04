@@ -1,4 +1,5 @@
 import js from '@eslint/js';
+import stylistic from '@stylistic/eslint-plugin';
 import vitest from '@vitest/eslint-plugin';
 import { defineConfig } from 'eslint/config';
 import prettier from 'eslint-config-prettier';
@@ -22,6 +23,7 @@ export default defineConfig(
       },
     },
     plugins: {
+      '@stylistic': stylistic,
       'simple-import-sort': simpleImportSort,
     },
     rules: {
@@ -36,6 +38,13 @@ export default defineConfig(
 
       'simple-import-sort/imports': 'error',
       'simple-import-sort/exports': 'error',
+
+      '@stylistic/lines-between-class-members': ['error', 'always', { exceptAfterSingleLine: true }],
+      '@stylistic/padding-line-between-statements': [
+        'error',
+        { blankLine: 'always', prev: '*', next: 'function' },
+        { blankLine: 'always', prev: 'function', next: '*' },
+      ],
     },
   },
   {

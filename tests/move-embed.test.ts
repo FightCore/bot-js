@@ -5,9 +5,9 @@ import { versionNumber } from '../src/shared/version-number.js';
 import { createCharacter, createMove } from './create-data.js';
 import { getEmbedJson, getMarth, getMarthFTilt } from './move-embed-data.js';
 
-test('Ensure correct gif is added to embed', async () => {
+test('Ensure correct gif is added to embed', () => {
   const baseUrl = 'https://i.fightcore.gg/moves/1.gif';
-  const expectedUrl = `${baseUrl  }?version=${  versionNumber}`;
+  const expectedUrl = `${baseUrl}?version=${versionNumber}`;
 
   const character = createCharacter();
   const move = createMove();
@@ -21,12 +21,12 @@ test('Ensure correct gif is added to embed', async () => {
   expect(embed.data.image?.url).toBe(expectedUrl);
 });
 
-test('Ensure link is correct', async () => {
+test('Ensure link is correct', () => {
   const characterName = 'testchar';
   const characterId = 1;
   const moveName = 'testmove';
   const moveId = 2;
-  const expectedUrl = `https://fightcore.gg/characters/${characterId}/${characterName}/moves/${moveId}/${moveName}?referer=fightcore_bot`;
+  const expectedUrl = `https://fightcore.gg/characters/${characterId.toString()}/${characterName}/moves/${moveId.toString()}/${moveName}?referer=fightcore_bot`;
 
   const character = createCharacter();
   character.fightCoreId = characterId;
@@ -42,7 +42,7 @@ test('Ensure link is correct', async () => {
   expect(embed.data.url).toBe(expectedUrl);
 });
 
-test('Ensure embeds are generated correctly', async () => {
+test('Ensure embeds are generated correctly', () => {
   const marth = getMarth();
   const ftilt = getMarthFTilt();
 

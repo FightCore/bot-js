@@ -1,4 +1,4 @@
-import { CacheType, ChatInputCommandInteraction,SlashCommandBuilder } from 'discord.js';
+import { ChatInputCommandInteraction, SlashCommandBuilder } from 'discord.js';
 import { inject, injectable } from 'inversify';
 
 import { SearchableCommand } from '../../shared/commands/searchable-command.js';
@@ -10,17 +10,17 @@ import { KnockbackEmbedCreator } from './knockback-embed-creator.js';
 
 @injectable()
 export abstract class KnockbackCommand extends SearchableCommand {
-  constructor(
+  public constructor(
     search: FullSearch,
     @inject(Loader) protected loader: Loader
   ) {
     super(search);
   }
 
-  abstract embedCreator: KnockbackEmbedCreator;
-  abstract get commandNames(): string[];
+  public abstract embedCreator: KnockbackEmbedCreator;
+  public abstract get commandNames(): string[];
 
-  get builders(): SlashCommandBuilder[] {
+  public get builders(): SlashCommandBuilder[] {
     return this.commandNames.map<SlashCommandBuilder>((name) => {
       const builder = new SlashCommandBuilder();
       builder
@@ -43,7 +43,7 @@ export abstract class KnockbackCommand extends SearchableCommand {
     });
   }
 
-  async handleCommand(interaction: ChatInputCommandInteraction): Promise<void> {
+  public async handleCommand(interaction: ChatInputCommandInteraction): Promise<void> {
     const logger = LogSingleton.createContextLogger(interaction);
     const searchResult = await this.getSearchResultOrNull(interaction);
 
@@ -52,10 +52,17 @@ export abstract class KnockbackCommand extends SearchableCommand {
     }
 
     const target = interaction.options.get('target', false)?.value;
+    if (target && typeof target !== 'string') {
+      await interaction.reply({
+        content: 'The target character must be a string.',
+        flags: 'Ephemeral',
+      });
+      return;
+    }
     const targetCharacter = this.search.searchCharacter([target as string]);
 
     if (target && !targetCharacter) {
-      await this.sendNoMoveFoundErrorToInteraction(interaction, `${target} `, {
+      await this.sendNoMoveFoundErrorToInteraction(interaction, `${target as string} `, {
         type: SearchResultType.NotFound,
       });
       return;

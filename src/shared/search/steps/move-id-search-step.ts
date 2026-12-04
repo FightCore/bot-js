@@ -9,12 +9,12 @@ import { SearchStepOrder } from '../search-step-order.js';
 
 @injectable()
 export class MoveIdSearchStep implements SearchStep {
-  constructor(@inject(AliasParser) private readonly aliasParser: AliasParser) {}
+  public constructor(@inject(AliasParser) private readonly aliasParser: AliasParser) {}
   public get order(): number {
     return SearchStepOrder.Help;
   }
 
-  search(searchResult: IntermediateSearchResult): IntermediateSearchResult | null {
+  public search(searchResult: IntermediateSearchResult): IntermediateSearchResult | null {
     const query = searchResult.remainder.toLowerCase().trim();
     if (query.startsWith(FightcoreMoveIdPrefix)) {
       const moveIdString = query.substring('fcmoveid:'.length).trim();

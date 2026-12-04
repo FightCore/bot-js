@@ -1,4 +1,4 @@
-import { CacheType, ChatInputCommandInteraction,SlashCommandBuilder } from 'discord.js';
+import { ChatInputCommandInteraction, SlashCommandBuilder } from 'discord.js';
 import { injectable } from 'inversify';
 
 import { Command } from '../../shared/commands/command.js';
@@ -8,11 +8,12 @@ import { CharacterEmbedCreator } from './character-embed-creator.js';
 
 @injectable()
 export class CharacterCommand implements Command {
-  constructor(private readonly search: Search) {}
-  get commandNames(): string[] {
+  public constructor(private readonly search: Search) {}
+  public get commandNames(): string[] {
     return ['character'];
   }
-  get builders(): SlashCommandBuilder[] {
+
+  public get builders(): SlashCommandBuilder[] {
     const builder = new SlashCommandBuilder();
     builder
       .setName('character')
@@ -22,7 +23,8 @@ export class CharacterCommand implements Command {
       );
     return [builder];
   }
-  async handleCommand(interaction: ChatInputCommandInteraction): Promise<void> {
+
+  public async handleCommand(interaction: ChatInputCommandInteraction): Promise<void> {
     const character = interaction.options.get('character', true).value as string;
 
     const characterSearch = this.search.search(character);

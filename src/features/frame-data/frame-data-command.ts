@@ -1,4 +1,4 @@
-import { CacheType, ChatInputCommandInteraction,SlashCommandBuilder } from 'discord.js';
+import { ChatInputCommandInteraction, SlashCommandBuilder } from 'discord.js';
 import { inject, injectable } from 'inversify';
 
 import { SearchableCommand } from '../../shared/commands/searchable-command.js';
@@ -10,16 +10,18 @@ import { createMoveEmbedCreator } from './create-move-embed-creator.js';
 
 @injectable()
 export class FrameDataCommand extends SearchableCommand {
-  constructor(
+  public constructor(
     search: FullSearch,
     @inject(Loader) private readonly loader: Loader
   ) {
     super(search);
   }
-  get commandNames(): string[] {
+
+  public get commandNames(): string[] {
     return ['framedata'];
   }
-  get builders(): SlashCommandBuilder[] {
+
+  public get builders(): SlashCommandBuilder[] {
     const builder = new SlashCommandBuilder();
     builder
       .setName('framedata')
@@ -36,7 +38,8 @@ export class FrameDataCommand extends SearchableCommand {
       );
     return [builder];
   }
-  async handleCommand(interaction: ChatInputCommandInteraction): Promise<void> {
+
+  public async handleCommand(interaction: ChatInputCommandInteraction): Promise<void> {
     const logger = LogSingleton.createContextLogger(interaction);
     const searchResult = await this.getSearchResultOrNull(interaction);
 

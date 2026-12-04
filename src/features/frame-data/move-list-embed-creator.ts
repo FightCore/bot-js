@@ -7,7 +7,7 @@ import { MoveType } from '../../shared/models/move-type.js';
 export class MoveListEmbedCreator extends BaseEmbedCreator {
   private botName: string;
   private character: Character;
-  constructor(character: Character) {
+  public constructor(character: Character) {
     super();
     this.botName = process.env.BOT_NAME ?? 'FightCore';
     this.character = character;

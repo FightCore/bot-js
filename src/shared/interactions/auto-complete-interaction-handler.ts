@@ -12,7 +12,7 @@ import { BaseInteractionHandler } from './base-interaction-handler.js';
 
 @injectable()
 export class AutoCompleteInteractionHandler extends BaseInteractionHandler {
-  constructor(
+  public constructor(
     search: FullSearch,
     @inject(Symbols.Logger) logger: Logger,
     failureStore: FailureStore,
@@ -22,7 +22,7 @@ export class AutoCompleteInteractionHandler extends BaseInteractionHandler {
     super(search, logger, failureStore);
   }
 
-  async handle(autoCompleteInteraction: AutocompleteInteraction): Promise<void> {
+  public async handle(autoCompleteInteraction: AutocompleteInteraction): Promise<void> {
     const focusedValue = autoCompleteInteraction.options.getFocused(true);
     if (focusedValue.name === 'move') {
       await this.handleMoveInteraction(autoCompleteInteraction);
@@ -35,11 +35,11 @@ export class AutoCompleteInteractionHandler extends BaseInteractionHandler {
   private async handleMoveInteraction(autoCompleteInteraction: AutocompleteInteraction): Promise<void> {
     const focusedValue = autoCompleteInteraction.options.getFocused(true);
     const characterText = autoCompleteInteraction.options.getString('character', true);
-    const result = this.search.search(`${characterText  } ${  focusedValue.value}`);
+    const result = this.search.search(`${characterText} ${focusedValue.value}`);
 
     if (result.type === SearchResultType.Move) {
       let moves: Move[];
-      if (result.possibleMoves && result.possibleMoves.length > 0) {
+      if (result.possibleMoves.length > 0) {
         moves = result.possibleMoves;
       } else {
         moves = [result.move];

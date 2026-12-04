@@ -17,7 +17,7 @@ export class CharacterSearchStep implements SearchStep {
     caseSensitive: false,
   };
 
-  constructor(@inject(AliasParser) aliasParser: AliasParser) {
+  public constructor(@inject(AliasParser) aliasParser: AliasParser) {
     this.aliases = aliasParser.aliases;
   }
 
@@ -25,7 +25,7 @@ export class CharacterSearchStep implements SearchStep {
     return SearchStepOrder.Character;
   }
 
-  search(searchResult: IntermediateSearchResult): IntermediateSearchResult | null {
+  public search(searchResult: IntermediateSearchResult): IntermediateSearchResult | null {
     const keyWords = searchResult.remainder.split(' ').filter((word) => word.trim() !== '');
     const aliasSearchResult = this.searchAlias(keyWords);
 
@@ -63,7 +63,7 @@ export class CharacterSearchStep implements SearchStep {
         const distance = this.compareToCharacter(alias, characterName);
 
         // If the distance is undefined, nothing has been found and it can be skipped over.
-        if (distance == undefined) {
+        if (distance === undefined) {
           continue;
           // If the distance is greater than the top distance
           // save it as the new top distance.
@@ -82,7 +82,7 @@ export class CharacterSearchStep implements SearchStep {
       //characterName += ' ';
     }
 
-    if (foundAlias != null) {
+    if (foundAlias !== undefined) {
       return { record: foundAlias, remainder: keyWords.slice(lastIndex + 1).join(' ') };
     }
 

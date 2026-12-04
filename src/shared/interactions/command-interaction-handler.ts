@@ -11,7 +11,7 @@ import { BaseInteractionHandler } from './base-interaction-handler.js';
 
 @injectable()
 export class CommandInteractionHandler extends BaseInteractionHandler {
-  constructor(
+  public constructor(
     search: FullSearch,
     @inject(Symbols.Logger) logger: Logger,
     failureStore: FailureStore,
@@ -20,7 +20,7 @@ export class CommandInteractionHandler extends BaseInteractionHandler {
     super(search, logger, failureStore);
   }
 
-  async handle(interaction: CommandInteraction): Promise<void> {
+  public async handle(interaction: CommandInteraction): Promise<void> {
     const logger = LogSingleton.createContextLogger(interaction);
     const command = this.commands.find((command) => command.commandNames.includes(interaction.commandName));
     if (!command) {

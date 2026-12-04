@@ -1,3 +1,4 @@
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class CleanMessage {
   public static execute(query: string): string {
     return this.removeEmotes(query);

@@ -1,5 +1,8 @@
+import { APIEmbed } from 'discord.js';
+
 import { Character } from '../src/shared/models/character.js';
 import { Move } from '../src/shared/models/move.js';
+import { MoveType } from '../src/shared/models/move-type.js';
 import { versionNumber } from '../src/shared/version-number.js';
 
 export function getMarth(): Character {
@@ -187,7 +190,7 @@ export function getMarthFTilt(): Move {
     iasa: 32,
     start: 6,
     end: 12,
-    type: 1,
+    type: MoveType.tilt,
     source: 'http://meleeframedata.com/',
     gifUrl: 'https://i.fightcore.gg/beta/marth/utilt.gif',
     isInterpolated: false,
@@ -217,8 +220,7 @@ export function getMarthFTilt(): Move {
   };
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function getEmbedJson(): any {
+export function getEmbedJson(): APIEmbed {
   return {
     footer: {
       text: `FightCore Bot Version ${versionNumber}`,

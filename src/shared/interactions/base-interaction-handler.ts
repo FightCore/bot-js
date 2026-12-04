@@ -8,7 +8,7 @@ import { ErrorEmbedCreator } from '../embeds/error-embed-creator.js';
 import { FullSearch } from '../search/full-search.js';
 
 export class BaseInteractionHandler {
-  constructor(
+  public constructor(
     protected search: FullSearch,
     @inject(Symbols.Logger) protected logger: Logger,
     @inject(FailureStore) protected failureStore: FailureStore

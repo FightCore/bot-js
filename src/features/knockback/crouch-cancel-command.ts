@@ -8,13 +8,13 @@ import { KnockbackEmbedCreator } from './knockback-embed-creator.js';
 
 @injectable()
 export class CrouchCancelCommand extends KnockbackCommand {
-  constructor(search: FullSearch, @inject(Loader) loader: Loader) {
+  public constructor(search: FullSearch, @inject(Loader) loader: Loader) {
     super(search, loader);
   }
 
-  embedCreator: KnockbackEmbedCreator = new CrouchCancelEmbedCreator();
+  public embedCreator: KnockbackEmbedCreator = new CrouchCancelEmbedCreator();
 
-  get commandNames(): string[] {
+  public get commandNames(): string[] {
     return ['cc', 'crouchcancel'];
   }
 }

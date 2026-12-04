@@ -1,12 +1,13 @@
 import { Client, Message } from 'discord.js';
 
-export class MessageSearchResult {
-  public shouldRespond?: boolean;
-  public id?: string;
-  public isRoleMessage?: boolean;
-  public isPrefixMessage?: boolean;
+export interface MessageSearchResult {
+  shouldRespond?: boolean;
+  id?: string;
+  isRoleMessage?: boolean;
+  isPrefixMessage?: boolean;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class MessageCleaner {
   private static illegalCharacters = ['@', '`'];
 
@@ -24,26 +25,21 @@ export class MessageCleaner {
 
     // Check if we are using the legacy prefix system. If so check for the prefix
     // with a space afterwards.
-    if (process.env.PREFIX && message.content.toLocaleLowerCase().startsWith(`${process.env.PREFIX  } `)) {
+    if (process.env.PREFIX && message.content.toLocaleLowerCase().startsWith(`${process.env.PREFIX} `)) {
       return { shouldRespond: true, id: undefined, isPrefixMessage: true };
     }
 
-    const mentionedUser = message.mentions?.users?.first();
-    if (mentionedUser && mentionedUser.id === client.user?.id && message.mentions.repliedUser == null) {
-      return { shouldRespond: true, id: client.user?.id };
+    const mentionedRole = message.mentions.users.first();
+    if (mentionedRole && mentionedRole.id === client.user?.id && message.mentions.repliedUser === null) {
+      return { shouldRespond: true, id: client.user.id };
     }
 
     if (client.user) {
       const botRole = message.guild.roles.botRoleFor(client.user);
 
       // Check if the first mention the bot.
-      if (
-        message.mentions.roles.size > 0 &&
-        message.mentions.roles?.first()?.id != null &&
-        botRole != null &&
-        message.mentions.roles?.first()?.id === botRole.id
-      ) {
-        return { shouldRespond: true, id: message.mentions.roles?.first()?.id, isRoleMessage: true };
+      if (message.mentions.roles.size > 0 && botRole !== null && message.mentions.roles.first()?.id === botRole.id) {
+        return { shouldRespond: true, id: message.mentions.roles.first()?.id, isRoleMessage: true };
       }
     }
 
@@ -59,7 +55,7 @@ export class MessageCleaner {
     }
 
     // If there is no mention, there is nothing to remove.
-    if (messageResult.id == null) {
+    if (messageResult.id === undefined) {
       return message.content;
     }
 

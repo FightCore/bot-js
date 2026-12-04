@@ -14,7 +14,7 @@ export function fixUniqueMoves(move: Move, character: Character): Move {
   ) {
     return fixNessNeutralB(move);
   }
-  if (move.normalizedName == 'nessspecial' && character.normalizedName === 'kirby') {
+  if (move.normalizedName === 'nessspecial' && character.normalizedName === 'kirby') {
     return fixNessNeutralB(move);
   }
 

@@ -7,11 +7,12 @@ import { SearchStepOrder } from '../search-step-order.js';
 
 @injectable()
 export class MoveListSearchStep implements SearchStep {
-  get order(): number {
+  public get order(): number {
     return SearchStepOrder.MoveList;
   }
-  search(searchResult: IntermediateSearchResult): IntermediateSearchResult | null {
-    if (!searchResult.character || searchResult.remainder.trim().length == 0) {
+
+  public search(searchResult: IntermediateSearchResult): IntermediateSearchResult | null {
+    if (!searchResult.character || searchResult.remainder.trim().length === 0) {
       return null;
     }
 

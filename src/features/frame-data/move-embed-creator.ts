@@ -27,15 +27,15 @@ export class MoveEmbedCreator extends BaseEmbedCreator {
   private readonly hits: ExpandedHit[];
   private readonly embedColor: ColorResolvable;
 
-  constructor(
+  public constructor(
     move: Move,
     private readonly character: Character,
     private readonly options: MoveEmbedOptions = {}
   ) {
     super();
     this.move = fixUniqueMoves(move, character);
-    this.hits = processDuplicateHits(processDuplicateHitboxes(this.move.hits ?? []));
-    this.embedColor = (process.env.EMBED_COLOR as ColorResolvable) ?? '#a9e5fd';
+    this.hits = processDuplicateHits(processDuplicateHitboxes(this.move.hits));
+    this.embedColor = (process.env.EMBED_COLOR as ColorResolvable | undefined) ?? '#a9e5fd';
   }
 
   public createEmbed(): EmbedBuilder[] {
@@ -59,7 +59,7 @@ export class MoveEmbedCreator extends BaseEmbedCreator {
     }
 
     if (this.move.gifUrl) {
-      moveEmbed.setImage(`${this.move.gifUrl  }?version=${versionNumber}`);
+      moveEmbed.setImage(`${this.move.gifUrl}?version=${versionNumber}`);
     } else {
       moveEmbed.addFields({
         name: 'No GIF available',
@@ -96,7 +96,7 @@ export class MoveEmbedCreator extends BaseEmbedCreator {
     }
 
     const hit = this.hits[this.options.hitIndex];
-    return hit ? [hit] : [];
+    return [hit];
   }
 
   /**
@@ -108,7 +108,7 @@ export class MoveEmbedCreator extends BaseEmbedCreator {
       return undefined;
     }
 
-    const aerialName = `a${  this.move.normalizedName}`;
+    const aerialName = `a${this.move.normalizedName}`;
     if (possibleMoves?.some((move) => move.normalizedName === aerialName)) {
       return undefined;
     }

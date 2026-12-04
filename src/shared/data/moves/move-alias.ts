@@ -1,8 +1,9 @@
+// TODO: Convert to interface.
 export class MoveAlias {
-  move: string;
-  alias: string[];
+  public move: string;
+  public alias: string[];
 
-  constructor(move: string, alias: string[]) {
+  public constructor(move: string, alias: string[]) {
     this.move = move;
     this.alias = alias;
   }

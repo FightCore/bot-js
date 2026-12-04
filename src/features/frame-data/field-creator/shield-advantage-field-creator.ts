@@ -3,6 +3,7 @@ import { Hitbox } from '../../../shared/models/hitbox.js';
 import { Move } from '../../../shared/models/move.js';
 import { ShieldAdvantageCalculator } from '../calculation/shield-advantange-calculator.js';
 
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class ShieldAdvantageFieldCreator {
   /**
    *
@@ -12,7 +13,7 @@ export class ShieldAdvantageFieldCreator {
    * @param move the associated move.
    * @returns the created shield advantage field or undefined if no shield advantage can be calculated.
    */
-  static createShieldAdvantageField(hitboxes: Hitbox[], move: Move): string | undefined {
+  public static createShieldAdvantageField(hitboxes: Hitbox[], move: Move): string | undefined {
     const shieldAdvantages = hitboxes.map((hitbox) => ShieldAdvantageCalculator.calculate(move, hitbox));
     if (shieldAdvantages.every((advantage) => !advantage)) {
       return undefined;

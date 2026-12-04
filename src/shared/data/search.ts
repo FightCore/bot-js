@@ -20,7 +20,7 @@ export class Search {
     caseSensitive: false,
   };
 
-  constructor(@inject(AliasParser) aliasParser: AliasParser) {
+  public constructor(@inject(AliasParser) aliasParser: AliasParser) {
     this.aliases = aliasParser.aliases;
   }
 
@@ -90,7 +90,7 @@ export class Search {
 
       // If the distance is null, it is bellow the threshold.
       // That means it does not need to be considered any more.
-      if (distance == null) {
+      if (distance === undefined) {
         continue;
       }
 
@@ -104,13 +104,13 @@ export class Search {
       foundMoves.push({ move: move, distance: distance });
     }
 
-    foundMoves.sort(this.sortDistanceResults);
+    foundMoves.sort(this.sortDistanceResults.bind(this));
 
     if (foundMoves.length === 0) {
       return { type: SearchResultType.MoveNotFound, character: foundAlias.record.character };
     }
 
-    if (foundMoves.length == 2 && foundMoves[0].move.normalizedName === 'upb') {
+    if (foundMoves.length === 2 && foundMoves[0].move.normalizedName === 'upb') {
       foundMoves = [foundMoves[0]];
     }
 
@@ -137,11 +137,13 @@ export class Search {
 
   public searchCharacter(keyWords: string[]): Character | undefined {
     const alias = this.searchAlias(keyWords);
-    return alias?.record?.character;
+    return alias?.record.character;
   }
 
   public searchForCharacter(keyWords: string[]): Character[] {
-    return this.searchTopAliases(keyWords).map((alias) => alias.character!);
+    return this.searchTopAliases(keyWords)
+      .map((alias) => alias.character)
+      .filter((character) => character !== undefined);
   }
 
   private searchAlias(keyWords: string[]): { record: AliasRecord; remainder: string } | undefined {
@@ -156,7 +158,7 @@ export class Search {
         const distance = this.compareToCharacter(alias, characterName);
 
         // If the distance is undefined, nothing has been found and it can be skipped over.
-        if (distance == undefined) {
+        if (distance === undefined) {
           continue;
           // If the distance is greater than the top distance
           // save it as the new top distance.
@@ -175,7 +177,7 @@ export class Search {
       //characterName += ' ';
     }
 
-    if (foundAlias != null) {
+    if (foundAlias !== undefined) {
       return { record: foundAlias, remainder: keyWords.slice(lastIndex + 1).join(' ') };
     }
 
@@ -191,7 +193,7 @@ export class Search {
         const distance = this.compareToCharacter(alias, characterName);
 
         // If the distance is undefined, nothing has been found and it can be skipped over.
-        if (distance == undefined) {
+        if (distance === undefined) {
           continue;
           // If the distance is greater than the top distance
           // save it as the new top distance.
@@ -311,7 +313,7 @@ export class Search {
       // Override alias names with the correct move name if there is only one.
       for (const keyValuePair of alias.moves ?? []) {
         // Only go for exact matches.
-        if (jaroWinkler(keyValuePair[0], aliasQuery, this.distanceConfiguration) == 1) {
+        if (jaroWinkler(keyValuePair[0], aliasQuery, this.distanceConfiguration) === 1) {
           // If the alias is a move, we need to find the move and character.
           const move = alias.character.moves.find((move) => move.normalizedName === keyValuePair[1]);
           if (move) {
@@ -328,8 +330,8 @@ export class Search {
 
     const matchingMoves = this.aliases
       // Filter out the null values and cast to a proper character.
-      .filter((alias) => alias.character != null)
-      .map((alias) => alias.character!)
+      .map((alias) => alias.character)
+      .filter((character) => character !== undefined)
       // FlatMap all characters and moves to be within the same entry.
       .flatMap((character) =>
         character.moves
@@ -352,7 +354,7 @@ export class Search {
 
     // If there are two moves, we need to check if one of them is a special move
     // and the other one is a move that starts with 'a'. This indicates that the first move is the move and the other is the aerial version of it.
-    if (matchingMoves.length == 2) {
+    if (matchingMoves.length === 2) {
       if (matchingMoves[0].move.type === MoveType.special && matchingMoves[1].move.normalizedName.startsWith('a')) {
         return matchingMoves[0];
       }

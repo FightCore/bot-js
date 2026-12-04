@@ -1,5 +1,7 @@
 import 'reflect-metadata';
 
+import { fail } from 'node:assert';
+
 import { describe, expect, test } from 'vitest';
 import winston from 'winston';
 
@@ -8,27 +10,32 @@ import { Loader } from '../src/shared/data/loader.js';
 import { Search } from '../src/shared/data/search.js';
 import { SearchResultType } from '../src/shared/models/search/search-result-type.js';
 
-test('Ensure search works with characters', async () => {
-  const search = await setupSearch();
+test('Ensure search works with characters', () => {
+  const search = setupSearch();
   const marth = search.searchCharacter(['Marth']);
   expect(marth).toBeDefined();
-  expect(marth!.name).toBe('Marth');
-  expect(marth!.normalizedName).toBe('marth');
+  expect(marth?.name).toBe('Marth');
+  expect(marth?.normalizedName).toBe('marth');
 });
 
-test('Ensure search works with an alias', async () => {
-  const search = await setupSearch();
-  const marth = search.searchCharacter(['Puff']);
-  expect(marth).toBeDefined();
-  expect(marth!.name).toBe('Jigglypuff');
-  expect(marth!.normalizedName).toBe('jigglypuff');
+test('Ensure search works with an alias', () => {
+  const search = setupSearch();
+  const puff = search.searchCharacter(['Puff']);
+  expect(puff).toBeDefined();
+  expect(puff?.name).toBe('Jigglypuff');
+  expect(puff?.normalizedName).toBe('jigglypuff');
 });
 
-test('Ensure move search works for a basic move', async () => {
-  const search = await setupSearch();
+test('Ensure move search works for a basic move', () => {
+  const search = setupSearch();
   const move = search.search('marth fsmash');
   expect(move).toBeDefined();
   expect(move.type).toBe(SearchResultType.Move);
+
+  if (move.type !== SearchResultType.Move) {
+    fail(`Expected SearchResultType.Move, but got ${move.type.toString()}`);
+  }
+
   expect(move.move.name).toBe('Forward Smash');
   expect(move.character.name).toBe('Marth');
 });
@@ -45,11 +52,16 @@ describe('Ensure move search works with different cases', () => {
 
   test.each(cases)(
     'Ensure move search works for %s',
-    async (query: string, expectedCharacter: string, expectedMove: string) => {
-      const search = await setupSearch();
+    (query: string, expectedCharacter: string, expectedMove: string) => {
+      const search = setupSearch();
       const move = search.search(query);
       expect(move).toBeDefined();
       expect(move.type).toBe(SearchResultType.Move);
+
+      if (move.type !== SearchResultType.Move) {
+        fail(`Expected SearchResultType.Move, but got ${move.type.toString()}`);
+      }
+
       expect(move.move.name).toBe(expectedMove);
       expect(move.character.name).toBe(expectedCharacter);
     }
@@ -70,11 +82,12 @@ describe('Ensure character aliases resolve to the correct character', () => {
     ['gnw', 'Mr. Game & Watch'],
   ];
 
-  test.each(cases)('Ensure alias "%s" resolves to %s', async (alias, expectedName) => {
-    const search = await setupSearch();
+  test.each(cases)('Ensure alias "%s" resolves to %s', (alias, expectedName) => {
+    const search = setupSearch();
     const character = search.searchCharacter([alias]);
     expect(character).toBeDefined();
-    expect(character!.name).toBe(expectedName);
+
+    expect(character?.name).toBe(expectedName);
   });
 });
 
@@ -130,11 +143,16 @@ describe('Ensure character-specific move aliases resolve to the correct move', (
     ['younglink bomb', 'Young Link', 'Bomb'],
   ];
 
-  test.each(cases)('Ensure "%s" resolves to %s / %s', async (query, expectedCharacter, expectedMove) => {
-    const search = await setupSearch();
+  test.each(cases)('Ensure "%s" resolves to %s / %s', (query, expectedCharacter, expectedMove) => {
+    const search = setupSearch();
     const move = search.search(query);
     expect(move).toBeDefined();
     expect(move.type).toBe(SearchResultType.Move);
+
+    if (move.type !== SearchResultType.Move) {
+      fail(`Expected SearchResultType.Move, but got ${move.type.toString()}`);
+    }
+
     expect(move.character.name).toBe(expectedCharacter);
     expect(move.move.name).toBe(expectedMove);
   });
@@ -182,11 +200,16 @@ describe('Ensure global move aliases resolve consistently across characters', ()
     ['marth jabs', 'Marth', 'Jab 1'],
   ];
 
-  test.each(cases)('Ensure "%s" resolves to %s / %s', async (query, expectedCharacter, expectedMove) => {
-    const search = await setupSearch();
+  test.each(cases)('Ensure "%s" resolves to %s / %s', (query, expectedCharacter, expectedMove) => {
+    const search = setupSearch();
     const move = search.search(query);
     expect(move).toBeDefined();
     expect(move.type).toBe(SearchResultType.Move);
+
+    if (move.type !== SearchResultType.Move) {
+      fail(`Expected SearchResultType.Move, but got ${move.type.toString()}`);
+    }
+
     expect(move.character.name).toBe(expectedCharacter);
     expect(move.move.name).toBe(expectedMove);
   });
@@ -220,20 +243,25 @@ describe('Ensure common misspellings and shorthand still resolve', () => {
     ['ness pk fire', 'Ness', 'PK Fire'],
   ];
 
-  test.each(cases)('Ensure "%s" resolves to %s / %s', async (query, expectedCharacter, expectedMove) => {
-    const search = await setupSearch();
+  test.each(cases)('Ensure "%s" resolves to %s / %s', (query, expectedCharacter, expectedMove) => {
+    const search = setupSearch();
     const move = search.search(query);
     expect(move).toBeDefined();
     expect(move.type).toBe(SearchResultType.Move);
+
+    if (move.type !== SearchResultType.Move) {
+      fail(`Expected SearchResultType.Move, but got ${move.type.toString()}`);
+    }
     expect(move.character.name).toBe(expectedCharacter);
     expect(move.move.name).toBe(expectedMove);
   });
 });
 
-async function setupSearch(): Promise<Search> {
+function setupSearch(): Search {
   // Create a silent unit test logger.
   const logger = winston.createLogger({
     transports: [
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
       new winston.transports.Console({
         // Set the level to silent to prevent any output
         level: 'silent',
@@ -242,7 +270,7 @@ async function setupSearch(): Promise<Search> {
   });
 
   const loader = new Loader(logger);
-  await loader.ensureLoaded();
+  loader.ensureLoaded();
   const aliasParser = new AliasParser(loader);
   return new Search(aliasParser);
 }

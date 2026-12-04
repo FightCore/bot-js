@@ -2,7 +2,9 @@ import moves from '../../assets/moves.json' with { type: 'json' };
 import { MoveAlias } from './moves/move-alias.js';
 import { Normalizer } from './normalizer.js';
 
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class MovesParser {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
   private static readonly moveAliases: MoveAlias[] = moves;
 
   public static search(query: string): string {

@@ -6,12 +6,12 @@ import { Move } from '../../../shared/models/move.js';
  * @param move the move to create the description for.
  * @returns the formatted description.
  */
-export function createMoveDescription(move: Move): string {
+export function createMoveDescription(move: Move): string | undefined {
   const hitFrameData = [];
   if (move.start && move.end) {
     hitFrameData.push({
       title: 'Hit',
-      value: `${move.start}-${move.end}`,
+      value: `${move.start.toString()}-${move.end.toString()}`,
     });
   } else if (move.start) {
     hitFrameData.push({
@@ -61,5 +61,5 @@ export function createMoveDescription(move: Move): string {
     },
   ];
 
-  return BodyFormatter.create(properties)!;
+  return BodyFormatter.create(properties);
 }

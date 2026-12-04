@@ -6,9 +6,9 @@ import { AliasRecord } from './models/alias-record.js';
 
 @injectable()
 export class AliasParser {
-  private readonly _aliases: AliasRecord[] = structuredClone(moveData) as AliasRecord[];
+  private readonly _aliases: AliasRecord[] = structuredClone(moveData) as unknown as AliasRecord[];
 
-  constructor(@inject(Loader) loader: Loader) {
+  public constructor(@inject(Loader) loader: Loader) {
     for (const alias of this._aliases) {
       const localCharacter = loader.data.find((character) => character.name === alias.name);
       if (localCharacter) {
@@ -20,7 +20,7 @@ export class AliasParser {
     }
   }
 
-  get aliases(): AliasRecord[] {
+  public get aliases(): AliasRecord[] {
     return this._aliases;
   }
 }

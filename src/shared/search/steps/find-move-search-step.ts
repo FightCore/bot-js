@@ -24,16 +24,16 @@ export class FindMoveSearchStep implements SearchStep {
     caseSensitive: false,
   };
 
-  constructor(@inject(AliasParser) aliasParser: AliasParser) {
+  public constructor(@inject(AliasParser) aliasParser: AliasParser) {
     this.aliases = aliasParser.aliases;
   }
 
-  get order(): number {
+  public get order(): number {
     return SearchStepOrder.FindMove;
   }
 
-  search(searchResult: IntermediateSearchResult): IntermediateSearchResult | null {
-    if (!searchResult.character || searchResult.remainder.trim().length == 0) {
+  public search(searchResult: IntermediateSearchResult): IntermediateSearchResult | null {
+    if (!searchResult.character || searchResult.remainder.trim().length === 0) {
       return null;
     }
 
@@ -41,7 +41,7 @@ export class FindMoveSearchStep implements SearchStep {
       (alias) => alias.character?.normalizedName === searchResult.character?.normalizedName
     );
     if (!alias) {
-      assert(false, `Alias not found for character ${searchResult.character?.normalizedName}`);
+      assert(false, `Alias not found for character ${searchResult.character.normalizedName}`);
     }
 
     let query = searchResult.remainder.trim().toLowerCase();
@@ -72,7 +72,7 @@ export class FindMoveSearchStep implements SearchStep {
 
       // If the distance is null, it is bellow the threshold.
       // That means it does not need to be considered any more.
-      if (distance == null) {
+      if (distance === undefined) {
         continue;
       }
 
@@ -93,7 +93,7 @@ export class FindMoveSearchStep implements SearchStep {
       foundMoves.push({ move: move, distance: distance });
     }
 
-    foundMoves.sort(this.sortDistanceResults);
+    foundMoves.sort(this.sortDistanceResults.bind(this));
 
     if (foundMoves.length === 0) {
       return {
@@ -105,7 +105,7 @@ export class FindMoveSearchStep implements SearchStep {
       };
     }
 
-    if (foundMoves.length == 2 && foundMoves[0].move.normalizedName === 'upb') {
+    if (foundMoves.length === 2 && foundMoves[0].move.normalizedName === 'upb') {
       foundMoves = [foundMoves[0]];
     }
 

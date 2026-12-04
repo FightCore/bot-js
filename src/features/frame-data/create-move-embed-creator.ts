@@ -1,6 +1,6 @@
 import { Character } from '../../shared/models/character.js';
 import { Move } from '../../shared/models/move.js';
-import { processDuplicateHitboxes,processDuplicateHits } from '../../shared/utils/hitbox-utils.js';
+import { processDuplicateHitboxes, processDuplicateHits } from '../../shared/utils/hitbox-utils.js';
 import { MoveEmbedCreator } from './move-embed-creator.js';
 import { MoveEmbedOptions } from './move-embed-options.js';
 
@@ -17,7 +17,7 @@ export function createMoveEmbedCreator(
 
 function shouldSeparateHits(move: Move): boolean {
   // Pre-filter to not do this on small moves.
-  if (!move.hits || move.hits.length <= 6) {
+  if (move.hits.length <= 6) {
     return false;
   }
 

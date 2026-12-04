@@ -12,11 +12,11 @@ import { FightcoreMoveIdPrefix } from '../search/search-custom-prefixes.js';
 import { LogSingleton } from '../utils/logs-singleton.js';
 import { BaseInteractionHandler } from './base-interaction-handler.js';
 import { parseMoveEmbedOptions } from './create-interaction-id.js';
-import { CustomInteractionType } from './custom-interaction-type.js';
+import { CustomInteractionType, isCustomInteractionType } from './custom-interaction-type.js';
 
 @injectable()
 export class ComponentInteractionHandler extends BaseInteractionHandler {
-  constructor(search: FullSearch, @inject(Symbols.Logger) logger: Logger, failureStore: FailureStore) {
+  public constructor(search: FullSearch, @inject(Symbols.Logger) logger: Logger, failureStore: FailureStore) {
     super(search, logger, failureStore);
   }
 
@@ -24,14 +24,11 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
     const logger = LogSingleton.createContextLogger(interaction);
     let isFromOriginalUser = false;
     const messageMentions = interaction.message.mentions;
-    if (messageMentions === null || messageMentions.repliedUser?.id === interaction.user.id) {
+    if (messageMentions.repliedUser?.id === interaction.user.id) {
       isFromOriginalUser = true;
     }
 
-    if (
-      interaction.message.interactionMetadata &&
-      interaction.message.interactionMetadata.user?.id === interaction.user.id
-    ) {
+    if (interaction.message.interactionMetadata?.user.id === interaction.user.id) {
       isFromOriginalUser = true;
     }
 
@@ -40,7 +37,9 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
     const sections = value.split(':');
 
     let embedCreator: MoveEmbedCreator;
-    switch (sections[0]) {
+
+    const interactionType = isCustomInteractionType(sections[0]) ? sections[0] : undefined;
+    switch (interactionType) {
       case CustomInteractionType.HitSelect: {
         const characterMove = this.search.search(FightcoreMoveIdPrefix + sections[1]);
         if (characterMove.type !== SearchResultType.Move) {
@@ -66,7 +65,10 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
         embedCreator = createMoveEmbedCreator(characterMove.move, characterMove.character);
         break;
       }
-      default: {
+      case CustomInteractionType.AlternativeAnimation: {
+        throw new Error('Not implemented yet: CustomInteractionType.AlternativeAnimation case');
+      }
+      case undefined: {
         const characterMove = this.search.search(value);
         if (characterMove.type !== SearchResultType.Move) {
           logger.error('Move not found for interaction');
@@ -87,7 +89,7 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
     } else {
       await interaction.deferUpdate();
       await interaction.followUp({
-        ephemeral: true,
+        flags: 'Ephemeral',
         embeds: embedCreator.createEmbed(),
         components: embedCreator.createComponents(),
       });

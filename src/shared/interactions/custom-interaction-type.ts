@@ -4,3 +4,7 @@ export enum CustomInteractionType {
   HitSelect = 'hit-select',
   AlternativeAnimation = 'alternative-animation',
 }
+
+export function isCustomInteractionType(value: string): value is CustomInteractionType {
+  return (Object.values(CustomInteractionType) as string[]).includes(value);
+}

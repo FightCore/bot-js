@@ -16,8 +16,8 @@ export function createPossibleMoveSelectComponent(possibleMoves: Move[]): Action
           return {
             label: move.name,
             description: move.name,
-            value: `${CustomInteractionType.CorrectMove}:${move.id}`,
-            customId: `${CustomInteractionType.CorrectMove}:${move.id}`,
+            value: `${CustomInteractionType.CorrectMove}:${move.id.toString()}`,
+            customId: `${CustomInteractionType.CorrectMove}:${move.id.toString()}`,
           };
         })
       )

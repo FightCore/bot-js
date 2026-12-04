@@ -1,4 +1,4 @@
-import { Client, Events,GatewayIntentBits, Interaction, Message, PartialMessage, Partials } from 'discord.js';
+import { Client, Events, GatewayIntentBits, Interaction, Message, PartialMessage, Partials } from 'discord.js';
 import { Container, inject, injectable } from 'inversify';
 import { Logger } from 'winston';
 
@@ -15,7 +15,7 @@ import { MessageInteractionHandler } from './shared/interactions/message-interac
 export class DiscordClient {
   private client: Client;
 
-  constructor(
+  public constructor(
     @inject(Loader) private dataLoader: Loader,
     @inject(Symbols.Logger) private logger: Logger,
     private failureStore: FailureStore,
@@ -29,24 +29,46 @@ export class DiscordClient {
     }
 
     this.dataLoader.ensureLoaded();
+
     this.client = new Client({
       intents: intents,
       partials: [Partials.Channel],
     });
 
-    this.client.on(Events.MessageCreate, this.handleMessage.bind(this));
-    this.client.on(Events.InteractionCreate, this.handleInteraction.bind(this));
-    this.client.on(Events.MessageUpdate, this.handleMessageUpdate.bind(this));
+    this.client.on(Events.MessageCreate, (message) => {
+      this.handleMessage(message).catch((error: unknown) => {
+        this.logger.error('Error handling message', error);
+      });
+    });
 
-    this.client.once('clientReady', async () => {
+    this.client.on(Events.InteractionCreate, (message) => {
+      this.handleInteraction(message).catch((error: unknown) => {
+        this.logger.error('Error handling interaction', error);
+      });
+    });
+
+    this.client.on(Events.MessageUpdate, (oldMessage, newMessage) => {
+      this.handleMessageUpdate(oldMessage, newMessage).catch((error: unknown) => {
+        this.logger.error('Error handling message update', error);
+      });
+    });
+
+    this.client.once('clientReady', () => {
       this.logger.info('Client ready!');
       this.container.bind<Client>(Symbols.Client).toConstantValue(this.client);
-      this.container.get<RegisterCommands>(RegisterCommands).register();
+      this.container
+        .get<RegisterCommands>(RegisterCommands)
+        .register()
+        .catch((error: unknown) => {
+          this.logger.error('Error registering commands', error);
+        });
     });
   }
 
   public login(): void {
-    this.client.login(process.env.TOKEN);
+    this.client.login(process.env.TOKEN).catch((error: unknown) => {
+      this.logger.error('Error logging in', error);
+    });
   }
 
   private async handleInteraction(interaction: Interaction): Promise<void> {

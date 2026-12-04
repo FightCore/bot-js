@@ -11,7 +11,7 @@ export class HelpSearchStep implements SearchStep {
     return SearchStepOrder.Help;
   }
 
-  search(searchResult: IntermediateSearchResult): IntermediateSearchResult | null {
+  public search(searchResult: IntermediateSearchResult): IntermediateSearchResult | null {
     const query = searchResult.remainder.toLowerCase().trim();
     if (query === 'help') {
       return {

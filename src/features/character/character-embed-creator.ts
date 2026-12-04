@@ -7,7 +7,7 @@ import { CharacterStatistics } from '../../shared/models/character-statistics.js
 
 export class CharacterEmbedCreator extends BaseEmbedCreator {
   public static createCharacterEmbed(character: Character): EmbedBuilder[] {
-    const color = (process.env.EMBED_COLOR as ColorResolvable) ?? '#a9e5fd';
+    const color = (process.env.EMBED_COLOR as ColorResolvable | undefined) ?? '#a9e5fd';
     const embed = this.baseEmbed()
       .setTitle(character.name)
       .setColor(color)
@@ -33,7 +33,7 @@ export class CharacterEmbedCreator extends BaseEmbedCreator {
     ];
     return {
       name: 'Ground movement',
-      value: BodyFormatter.create(properties)!,
+      value: BodyFormatter.create(properties) ?? '',
       inline: true,
     };
   }
@@ -47,7 +47,7 @@ export class CharacterEmbedCreator extends BaseEmbedCreator {
     ];
     return {
       name: 'Frame data',
-      value: BodyFormatter.create(properties)!,
+      value: BodyFormatter.create(properties) ?? '',
       inline: true,
     };
   }

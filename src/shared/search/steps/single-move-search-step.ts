@@ -5,7 +5,6 @@ import { AliasParser } from '../../data/alias-parser.js';
 import { AliasRecord } from '../../data/models/alias-record.js';
 import { MovesParser } from '../../data/moves-parser.js';
 import { Normalizer } from '../../data/normalizer.js';
-import { Character } from '../../models/character.js';
 import { Move } from '../../models/move.js';
 import { MoveType } from '../../models/move-type.js';
 import { SearchResultType } from '../../models/search/search-result-type.js';
@@ -22,15 +21,15 @@ export class SingleMoveSearchStep implements SearchStep {
     caseSensitive: false,
   };
 
-  constructor(@inject(AliasParser) aliasParser: AliasParser) {
+  public constructor(@inject(AliasParser) aliasParser: AliasParser) {
     this.aliases = aliasParser.aliases;
   }
 
-  get order(): number {
+  public get order(): number {
     return SearchStepOrder.SingleMove;
   }
 
-  search(searchResult: IntermediateSearchResult): IntermediateSearchResult | null {
+  public search(searchResult: IntermediateSearchResult): IntermediateSearchResult | null {
     // If the character is defined within the context, this step is not applicable.
     if (searchResult.character) {
       return null;
@@ -48,7 +47,7 @@ export class SingleMoveSearchStep implements SearchStep {
       // Override alias names with the correct move name if there is only one.
       for (const keyValuePair of alias.moves ?? []) {
         // Only go for exact matches.
-        if (jaroWinkler(keyValuePair[0], aliasQuery, this.distanceConfiguration) == 1) {
+        if (jaroWinkler(keyValuePair[0], aliasQuery, this.distanceConfiguration) === 1) {
           // If the alias is a move, we need to find the move and character.
           const move = alias.character.moves.find((move) => move.normalizedName === keyValuePair[1]);
           if (move) {
@@ -67,8 +66,8 @@ export class SingleMoveSearchStep implements SearchStep {
 
     const matchingMoves = this.aliases
       // Filter out the null values and cast to a proper character.
-      .filter((alias) => alias.character != null)
-      .map((alias) => alias.character!)
+      .map((alias) => alias.character)
+      .filter((character) => character !== undefined)
       // FlatMap all characters and moves to be within the same entry.
       .flatMap((character) =>
         character.moves
@@ -94,7 +93,7 @@ export class SingleMoveSearchStep implements SearchStep {
 
     // If there are two moves, we need to check if one of them is a special move
     // and the other one is a move that starts with 'a'. This indicates that the first move is the move and the other is the aerial version of it.
-    if (matchingMoves.length == 2) {
+    if (matchingMoves.length === 2) {
       if (matchingMoves[0].move.type === MoveType.special && matchingMoves[1].move.normalizedName.startsWith('a')) {
         return matchingMoves[0];
       }

@@ -5,7 +5,7 @@ import { CustomInteractionType } from '../../../shared/interactions/custom-inter
 export function createAerialButtonComponent(moveId: number): ActionRowBuilder<ButtonBuilder> {
   return new ActionRowBuilder<ButtonBuilder>().addComponents(
     new ButtonBuilder()
-      .setCustomId(`${CustomInteractionType.AerialMove}:${moveId}`)
+      .setCustomId(`${CustomInteractionType.AerialMove}:${moveId.toString()}`)
       .setLabel('Aerial version')
       .setStyle(ButtonStyle.Primary)
   );
