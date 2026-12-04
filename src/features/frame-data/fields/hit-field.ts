@@ -14,7 +14,10 @@ import { ShieldAdvantageFieldCreator } from '../field-creator/shield-advantage-f
  * @returns the display name of the hit.
  */
 export function getHitName(hit: ExpandedHit): string {
-  const name = hit.name ?? `Frames ${hit.aggregatedStart.toString()} - ${hit.aggregatedEnd.toString()}`;
+  const name =
+    hit.name === undefined || hit.name === ''
+      ? `Frames ${hit.aggregatedStart.toString()} - ${hit.aggregatedEnd.toString()}`
+      : hit.name;
   if (name === 'unknown') {
     return 'All hits';
   }

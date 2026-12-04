@@ -10,6 +10,7 @@ import { CharacterEmoji } from '../../shared/utils/character-emoji.js';
 import { getMoveLink } from '../../shared/utils/fightcore-link.js';
 import { processDuplicateHitboxesForCrouchCancel, processDuplicateHits } from '../../shared/utils/hitbox-utils.js';
 import { versionNumber } from '../../shared/version-number.js';
+import { getHitName } from '../frame-data/fields/hit-field.js';
 import { CrouchCancelCalculator } from './crouch-cancel-calculator.js';
 
 export abstract class KnockbackEmbedCreator extends BaseEmbedCreator {
@@ -63,7 +64,7 @@ export abstract class KnockbackEmbedCreator extends BaseEmbedCreator {
 
     let result = `${this.longTerm} breaks at the following percentages for each hitbox.\n`;
     for (const hit of hits) {
-      const name = hit.name ?? `Frames ${hit.aggregatedStart.toString()} - ${hit.aggregatedEnd.toString()}`;
+      const name = getHitName(hit);
 
       for (const hitbox of hit.hitboxes.sort(this.orderHitboxes.bind(this))) {
         if (hitbox.angle > 179 && hitbox.angle !== 361) {
@@ -119,7 +120,7 @@ export abstract class KnockbackEmbedCreator extends BaseEmbedCreator {
         .filter((character) => character.characterStatistics.weight > 0)
         .sort(this.orderCharacters.bind(this));
       for (const hitbox of hitboxes) {
-        const name = hit.name ?? `Frames ${hit.aggregatedStart.toString()} - ${hit.aggregatedEnd.toString()}`;
+        const name = getHitName(hit);
 
         if (hitbox.angle > 179 && hitbox.angle !== 361) {
           embedBuilder.addFields({
