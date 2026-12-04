@@ -1,10 +1,11 @@
 import { APIEmbedField, EmbedBuilder } from 'discord.js';
+
 import { BaseEmbedCreator } from './base-embed-creator.js';
 
 export class HelpEmbedCreator extends BaseEmbedCreator {
   private readonly botName: string;
 
-  constructor() {
+  public constructor() {
     super();
     this.botName = process.env.BOT_NAME ?? 'FightCore';
   }

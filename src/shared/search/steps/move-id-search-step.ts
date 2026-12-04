@@ -1,19 +1,20 @@
 import { inject, injectable } from 'inversify';
-import { IntermediateSearchResult } from '../intermediate-search-result.js';
-import { SearchStepOrder } from '../search-step-order.js';
-import { SearchStep } from '../search-step.js';
+
 import { AliasParser } from '../../data/alias-parser.js';
 import { SearchResultType } from '../../models/search/search-result-type.js';
+import { IntermediateSearchResult } from '../intermediate-search-result.js';
 import { FightcoreMoveIdPrefix } from '../search-custom-prefixes.js';
+import { SearchStep } from '../search-step.js';
+import { SearchStepOrder } from '../search-step-order.js';
 
 @injectable()
 export class MoveIdSearchStep implements SearchStep {
-  constructor(@inject(AliasParser) private readonly aliasParser: AliasParser) {}
+  public constructor(@inject(AliasParser) private readonly aliasParser: AliasParser) {}
   public get order(): number {
-    return SearchStepOrder.Help;
+    return SearchStepOrder.MoveIdSearch;
   }
 
-  search(searchResult: IntermediateSearchResult): IntermediateSearchResult | null {
+  public search(searchResult: IntermediateSearchResult): IntermediateSearchResult | null {
     const query = searchResult.remainder.toLowerCase().trim();
     if (query.startsWith(FightcoreMoveIdPrefix)) {
       const moveIdString = query.substring('fcmoveid:'.length).trim();

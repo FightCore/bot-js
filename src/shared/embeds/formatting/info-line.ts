@@ -1,6 +1,7 @@
 import { LineProperty } from './line-property.js';
 import { PropertyType } from './property-type.js';
 
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class InfoLine {
   /**
    * Creates a line to display within the discord chat
@@ -14,11 +15,11 @@ export class InfoLine {
       return undefined;
     }
 
-    if (typeof value === 'string' && value.indexOf('/') === 0) {
+    if (typeof value === 'string' && value.startsWith('/')) {
       return undefined;
     }
 
-    return `**${title}**: ${value}`;
+    return `**${title}**: ${value.toString()}`;
   }
 
   /**

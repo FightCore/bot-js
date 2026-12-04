@@ -1,21 +1,22 @@
 import { ButtonInteraction, StringSelectMenuInteraction } from 'discord.js';
 import { inject, injectable } from 'inversify';
 import { Logger } from 'winston';
+
+import { createMoveEmbedCreator } from '../../features/frame-data/create-move-embed-creator.js';
+import { MoveEmbedCreator } from '../../features/frame-data/move-embed-creator.js';
 import { Symbols } from '../config/symbols.js';
 import { FailureStore } from '../data/failure-store.js';
-import { BaseInteractionHandler } from './base-interaction-handler.js';
-import { LogSingleton } from '../utils/logs-singleton.js';
-import { FullSearch } from '../search/full-search.js';
 import { SearchResultType } from '../models/search/search-result-type.js';
-import { createMoveEmbedCreator } from '../../features/frame-data/create-move-embed-creator.js';
-import { CustomInteractionType } from './custom-interaction-type.js';
-import { MoveEmbedCreator } from '../../features/frame-data/move-embed-creator.js';
+import { FullSearch } from '../search/full-search.js';
 import { FightcoreMoveIdPrefix } from '../search/search-custom-prefixes.js';
+import { LogSingleton } from '../utils/logs-singleton.js';
+import { BaseInteractionHandler } from './base-interaction-handler.js';
 import { parseMoveEmbedOptions } from './create-interaction-id.js';
+import { CustomInteractionType, isCustomInteractionType } from './custom-interaction-type.js';
 
 @injectable()
 export class ComponentInteractionHandler extends BaseInteractionHandler {
-  constructor(search: FullSearch, @inject(Symbols.Logger) logger: Logger, failureStore: FailureStore) {
+  public constructor(search: FullSearch, @inject(Symbols.Logger) logger: Logger, failureStore: FailureStore) {
     super(search, logger, failureStore);
   }
 
@@ -23,11 +24,11 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
     const logger = LogSingleton.createContextLogger(interaction);
     let isFromOriginalUser = false;
     const messageMentions = interaction.message.mentions;
-    if (messageMentions === null || messageMentions.repliedUser?.id === interaction.user.id) {
+    if (messageMentions.repliedUser?.id === interaction.user.id) {
       isFromOriginalUser = true;
     }
 
-    if (interaction.message.interactionMetadata && interaction.message.interactionMetadata.user?.id === interaction.user.id) {
+    if (interaction.message.interactionMetadata?.user.id === interaction.user.id) {
       isFromOriginalUser = true;
     }
 
@@ -36,7 +37,9 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
     const sections = value.split(':');
 
     let embedCreator: MoveEmbedCreator;
-    switch (sections[0]) {
+
+    const interactionType = isCustomInteractionType(sections[0]) ? sections[0] : undefined;
+    switch (interactionType) {
       case CustomInteractionType.HitSelect: {
         const characterMove = this.search.search(FightcoreMoveIdPrefix + sections[1]);
         if (characterMove.type !== SearchResultType.Move) {
@@ -44,7 +47,11 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
           return;
         }
 
-        embedCreator = createMoveEmbedCreator(characterMove.move, characterMove.character, parseMoveEmbedOptions(sections));
+        embedCreator = createMoveEmbedCreator(
+          characterMove.move,
+          characterMove.character,
+          parseMoveEmbedOptions(sections)
+        );
         break;
       }
       case CustomInteractionType.CorrectMove:
@@ -58,7 +65,10 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
         embedCreator = createMoveEmbedCreator(characterMove.move, characterMove.character);
         break;
       }
-      default: {
+      case CustomInteractionType.AlternativeAnimation: {
+        throw new Error('Not implemented yet: CustomInteractionType.AlternativeAnimation case');
+      }
+      case undefined: {
         const characterMove = this.search.search(value);
         if (characterMove.type !== SearchResultType.Move) {
           logger.error('Move not found for interaction');
@@ -79,7 +89,7 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
     } else {
       await interaction.deferUpdate();
       await interaction.followUp({
-        ephemeral: true,
+        flags: 'Ephemeral',
         embeds: embedCreator.createEmbed(),
         components: embedCreator.createComponents(),
       });

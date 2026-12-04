@@ -1,28 +1,33 @@
 import { inject, injectable } from 'inversify';
 import { Logger } from 'winston';
+
+import frameData from '../../assets/framedata.json' with { type: 'json' };
 import { Symbols } from '../config/symbols.js';
 import { Character } from '../models/character.js';
-import frameData from '../../assets/framedata.json' with { type: 'json' };
 
 @injectable()
 export class Loader {
-  constructor(@inject(Symbols.Logger) private logger: Logger) {}
-  isOnlineData = false;
+  public constructor(@inject(Symbols.Logger) private logger: Logger) {}
+  public isOnlineData = false;
   private characters: Character[] | undefined;
 
-  get data(): Character[] {
-    return this.characters as Character[];
+  public get data(): Character[] {
+    if (this.characters === undefined) {
+      return [];
+    }
+
+    return this.characters;
   }
 
-  async ensureLoaded(): Promise<void> {
+  public ensureLoaded(): void {
     if (this.characters) {
       return;
     }
 
-    await this.load();
+    this.load();
   }
 
-  load(): void {
+  public load(): void {
     this.characters = this.removeNulls(frameData) as Character[];
     this.isOnlineData = false;
   }
@@ -34,6 +39,7 @@ export class Loader {
     }
     if (typeof obj === 'object') {
       for (const key in obj) {
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access
         obj[key] = this.removeNulls(obj[key]);
       }
     }

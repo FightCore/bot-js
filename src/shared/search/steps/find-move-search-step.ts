@@ -1,16 +1,18 @@
+import assert from 'node:assert';
+
 import { inject, injectable } from 'inversify';
-import { SearchStep } from '../search-step.js';
-import { IntermediateSearchResult } from '../intermediate-search-result.js';
+import { jaroWinkler } from 'jaro-winkler-typescript';
+
 import { AliasParser } from '../../data/alias-parser.js';
 import { AliasRecord } from '../../data/models/alias-record.js';
-import assert from 'node:assert';
-import { jaroWinkler } from 'jaro-winkler-typescript';
-import { SearchResultType } from '../../models/search/search-result-type.js';
 import { DistanceResult } from '../../data/models/distance-result.js';
-import { Move } from '../../models/move.js';
+import { MovesParser } from '../../data/moves-parser.js';
 import { Normalizer } from '../../data/normalizer.js';
 import { Character } from '../../models/character.js';
-import { MovesParser } from '../../data/moves-parser.js';
+import { Move } from '../../models/move.js';
+import { SearchResultType } from '../../models/search/search-result-type.js';
+import { IntermediateSearchResult } from '../intermediate-search-result.js';
+import { SearchStep } from '../search-step.js';
 import { SearchStepOrder } from '../search-step-order.js';
 
 @injectable()
@@ -22,22 +24,24 @@ export class FindMoveSearchStep implements SearchStep {
     caseSensitive: false,
   };
 
-  constructor(@inject(AliasParser) aliasParser: AliasParser) {
+  public constructor(@inject(AliasParser) aliasParser: AliasParser) {
     this.aliases = aliasParser.aliases;
   }
 
-  get order(): number {
+  public get order(): number {
     return SearchStepOrder.FindMove;
   }
 
-  search(searchResult: IntermediateSearchResult): IntermediateSearchResult | null {
-    if (!searchResult.character || searchResult.remainder.trim().length == 0) {
+  public search(searchResult: IntermediateSearchResult): IntermediateSearchResult | null {
+    if (!searchResult.character || searchResult.remainder.trim().length === 0) {
       return null;
     }
 
-    const alias = this.aliases.find((alias) => alias.character?.normalizedName === searchResult.character?.normalizedName);
+    const alias = this.aliases.find(
+      (alias) => alias.character?.normalizedName === searchResult.character?.normalizedName
+    );
     if (!alias) {
-      assert(false, `Alias not found for character ${searchResult.character?.normalizedName}`);
+      assert(false, `Alias not found for character ${searchResult.character.normalizedName}`);
     }
 
     let query = searchResult.remainder.trim().toLowerCase();
@@ -68,27 +72,40 @@ export class FindMoveSearchStep implements SearchStep {
 
       // If the distance is null, it is bellow the threshold.
       // That means it does not need to be considered any more.
-      if (distance == null) {
+      if (distance === undefined) {
         continue;
       }
 
       // The distance between the move and the query is perfect and we can return
       // it with full confidence.
       if (distance === 1) {
-        return { type: SearchResultType.Move, character: character, move: move, possibleMoves: [], remainder: '', isFinal: true };
+        return {
+          type: SearchResultType.Move,
+          character: character,
+          move: move,
+          possibleMoves: [],
+          remainder: '',
+          isFinal: true,
+        };
       }
 
       // Distance isn't perfect but above the threshold, so we can add it to the list.
       foundMoves.push({ move: move, distance: distance });
     }
 
-    foundMoves.sort(this.sortDistanceResults);
+    foundMoves.sort(this.sortDistanceResults.bind(this));
 
     if (foundMoves.length === 0) {
-      return { type: SearchResultType.MoveNotFound, character: character, possibleMoves: [], remainder: '', isFinal: true };
+      return {
+        type: SearchResultType.MoveNotFound,
+        character: character,
+        possibleMoves: [],
+        remainder: '',
+        isFinal: true,
+      };
     }
 
-    if (foundMoves.length == 2 && foundMoves[0].move.normalizedName === 'upb') {
+    if (foundMoves.length === 2 && foundMoves[0].move.normalizedName === 'upb') {
       foundMoves = [foundMoves[0]];
     }
 
@@ -122,7 +139,11 @@ export class FindMoveSearchStep implements SearchStep {
     if (doNormalizedName) {
       highestDistance = jaroWinkler(move.normalizedName, query, this.distanceConfiguration);
 
-      const normalizedQueryDistance = jaroWinkler(move.normalizedName, Normalizer.normalize(query), this.distanceConfiguration);
+      const normalizedQueryDistance = jaroWinkler(
+        move.normalizedName,
+        Normalizer.normalize(query),
+        this.distanceConfiguration
+      );
 
       if (normalizedQueryDistance > highestDistance) {
         highestDistance = normalizedQueryDistance;

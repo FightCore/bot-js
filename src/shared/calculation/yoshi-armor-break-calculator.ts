@@ -2,8 +2,9 @@ import { Hitbox } from '../models/hitbox.js';
 import { Move } from '../models/move.js';
 import { MoveType } from '../models/move-type.js';
 
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class YoshiArmorBreakCalculator {
-  static shouldCalculate(move: Move): boolean {
+  public static shouldCalculate(move: Move): boolean {
     // Wouldn't make sense to calculate yoshi armor break percentage for throws.
     return (
       move.type === MoveType.grounded ||
@@ -13,7 +14,7 @@ export class YoshiArmorBreakCalculator {
     );
   }
 
-  static calculate(hitbox: Hitbox): string | null {
+  public static calculate(hitbox: Hitbox): string | null {
     // Knockback growth is needed for this formula, considering knockback is calculated by dividing by it.
     // Set knockback is not taken into consideration for this formula, need to research one that does work.
     if (hitbox.knockbackGrowth === 0 || hitbox.setKnockback !== 0) {

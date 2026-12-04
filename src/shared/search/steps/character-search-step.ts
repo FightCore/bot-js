@@ -1,10 +1,11 @@
 import { inject, injectable } from 'inversify';
-import { SearchStep } from '../search-step.js';
-import { IntermediateSearchResult } from '../intermediate-search-result.js';
+import { jaroWinkler } from 'jaro-winkler-typescript';
+
 import { AliasParser } from '../../data/alias-parser.js';
 import { AliasRecord } from '../../data/models/alias-record.js';
-import { jaroWinkler } from 'jaro-winkler-typescript';
 import { SearchResultType } from '../../models/search/search-result-type.js';
+import { IntermediateSearchResult } from '../intermediate-search-result.js';
+import { SearchStep } from '../search-step.js';
 import { SearchStepOrder } from '../search-step-order.js';
 
 @injectable()
@@ -16,7 +17,7 @@ export class CharacterSearchStep implements SearchStep {
     caseSensitive: false,
   };
 
-  constructor(@inject(AliasParser) aliasParser: AliasParser) {
+  public constructor(@inject(AliasParser) aliasParser: AliasParser) {
     this.aliases = aliasParser.aliases;
   }
 
@@ -24,7 +25,7 @@ export class CharacterSearchStep implements SearchStep {
     return SearchStepOrder.Character;
   }
 
-  search(searchResult: IntermediateSearchResult): IntermediateSearchResult | null {
+  public search(searchResult: IntermediateSearchResult): IntermediateSearchResult | null {
     const keyWords = searchResult.remainder.split(' ').filter((word) => word.trim() !== '');
     const aliasSearchResult = this.searchAlias(keyWords);
 
@@ -32,7 +33,10 @@ export class CharacterSearchStep implements SearchStep {
       // Edge case:
       // The algorithm correctly assumes Young to be young link but doesn't remove the Link part.
       // Remove the link part manually ourselves to ensure searches work.
-      if (aliasSearchResult.record.character.normalizedName === 'younglink' && aliasSearchResult.remainder.includes('link')) {
+      if (
+        aliasSearchResult.record.character.normalizedName === 'younglink' &&
+        aliasSearchResult.remainder.includes('link')
+      ) {
         aliasSearchResult.remainder = aliasSearchResult.remainder.replace('link', '');
       }
 
@@ -59,7 +63,7 @@ export class CharacterSearchStep implements SearchStep {
         const distance = this.compareToCharacter(alias, characterName);
 
         // If the distance is undefined, nothing has been found and it can be skipped over.
-        if (distance == undefined) {
+        if (distance === undefined) {
           continue;
           // If the distance is greater than the top distance
           // save it as the new top distance.
@@ -78,7 +82,7 @@ export class CharacterSearchStep implements SearchStep {
       //characterName += ' ';
     }
 
-    if (foundAlias != null) {
+    if (foundAlias !== undefined) {
       return { record: foundAlias, remainder: keyWords.slice(lastIndex + 1).join(' ') };
     }
 

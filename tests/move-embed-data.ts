@@ -1,5 +1,8 @@
-import { Move } from '../src/shared/models/move.js';
+import { APIEmbed } from 'discord.js';
+
 import { Character } from '../src/shared/models/character.js';
+import { Move } from '../src/shared/models/move.js';
+import { MoveType } from '../src/shared/models/move-type.js';
 import { versionNumber } from '../src/shared/version-number.js';
 
 export function getMarth(): Character {
@@ -187,7 +190,7 @@ export function getMarthFTilt(): Move {
     iasa: 32,
     start: 6,
     end: 12,
-    type: 1,
+    type: MoveType.tilt,
     source: 'http://meleeframedata.com/',
     gifUrl: 'https://i.fightcore.gg/beta/marth/utilt.gif',
     isInterpolated: false,
@@ -217,8 +220,7 @@ export function getMarthFTilt(): Move {
   };
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function getEmbedJson(): any {
+export function getEmbedJson(): APIEmbed {
   return {
     footer: {
       text: `FightCore Bot Version ${versionNumber}`,
@@ -241,7 +243,7 @@ export function getEmbedJson(): any {
           '**Set knockback**: 0/0/0/0\n' +
           '**Shieldstun**: 6/6/5/7\n' +
           '**Hitlag attacker & defender**: 6/6/6/7\n' +
-          '**Hitlag attacker & defender (crouch canceled)**: 4/4/4/5\n' +
+          '**Hitlag defender (crouch canceled)**: 4/4/4/5\n' +
           '**Shield advantage**: -19/-19/-20/-18',
         inline: true,
       },
@@ -257,7 +259,7 @@ export function getEmbedJson(): any {
           '**Set knockback**: 0/0/0/0\n' +
           '**Shieldstun**: 6/6/6/7\n' +
           '**Hitlag attacker & defender**: 6/6/6/7\n' +
-          '**Hitlag attacker & defender (crouch canceled)**: 4/4/4/5\n' +
+          '**Hitlag defender (crouch canceled)**: 4/4/4/5\n' +
           '**Shield advantage**: -19/-19/-19/-18',
         inline: true,
       },

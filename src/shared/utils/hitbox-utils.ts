@@ -6,7 +6,7 @@ export function areHitboxesOfHitEqual(hit: Hit): boolean {
 }
 
 export function areAllHitboxesEqual(hitboxes: Hitbox[]): boolean {
-  if (hitboxes.length == 1) {
+  if (hitboxes.length === 1) {
     return true;
   }
 
@@ -16,10 +16,17 @@ export function areAllHitboxesEqual(hitboxes: Hitbox[]): boolean {
 }
 
 export function areHitboxesEqual(hitboxOne: Hitbox, hitboxTwo: Hitbox): boolean {
-  const attributes: (keyof Hitbox)[] = ['angle', 'damage', 'baseKnockback', 'knockbackGrowth', 'setKnockback', 'effect'];
+  const attributes: (keyof Hitbox)[] = [
+    'angle',
+    'damage',
+    'baseKnockback',
+    'knockbackGrowth',
+    'setKnockback',
+    'effect',
+  ];
 
   for (const attribute of attributes) {
-    if (hitboxOne[attribute] != hitboxTwo[attribute]) {
+    if (hitboxOne[attribute] !== hitboxTwo[attribute]) {
       return false;
     }
   }
@@ -31,7 +38,7 @@ export function areHitboxesEqualForCrouchCancel(hitboxOne: Hitbox, hitboxTwo: Hi
   const attributes: (keyof Hitbox)[] = ['damage', 'baseKnockback', 'knockbackGrowth', 'setKnockback'];
 
   for (const attribute of attributes) {
-    if (hitboxOne[attribute] != hitboxTwo[attribute]) {
+    if (hitboxOne[attribute] !== hitboxTwo[attribute]) {
       return false;
     }
   }
@@ -68,7 +75,7 @@ export function processDuplicateHitboxesForCrouchCancel(hits: Hit[]): Hit[] {
 
     for (let i = hit.hitboxes.length - 1; i > 0; i--) {
       if (areHitboxesEqualForCrouchCancel(hit.hitboxes[i], hit.hitboxes[i - 1])) {
-        hit.hitboxes[i - 1].name = hit.hitboxes[i - 1].name + ' & ' + hit.hitboxes[i].name;
+        hit.hitboxes[i - 1].name = `${hit.hitboxes[i - 1].name} & ${hit.hitboxes[i].name}`;
         hit.hitboxes.splice(i, 1);
       }
     }
@@ -98,19 +105,19 @@ export interface ExpandedHit extends Hit {
 }
 
 export function processDuplicateHits(hits: Hit[]): ExpandedHit[] {
-  const expandedHits = [];
+  const expandedHits: ExpandedHit[] = [];
   for (const hit of hits) {
     expandedHits.push({
       ...hit,
-      timings: hit.start > 0 && hit.end > 0 ? [`${hit.start}-${hit.end}`] : [],
+      timings: hit.start > 0 && hit.end > 0 ? [`${hit.start.toString()}-${hit.end.toString()}`] : [],
       aggregatedStart: hit.start,
       aggregatedEnd: hit.end,
     });
   }
 
   for (let i = expandedHits.length - 1; i > 0; i--) {
-    const firstHit = expandedHits[i] as ExpandedHit;
-    const secondHit = expandedHits[i - 1] as ExpandedHit;
+    const firstHit = expandedHits[i];
+    const secondHit = expandedHits[i - 1];
     if (
       firstHit.hitboxes.every((hitbox) => {
         const correspondingHitbox = secondHit.hitboxes.find((secondHitbox) => secondHitbox.name === hitbox.name);

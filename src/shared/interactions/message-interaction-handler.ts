@@ -1,35 +1,36 @@
 import { Client, Message, MessageFlags, StageChannel } from 'discord.js';
 import { inject, injectable } from 'inversify';
 import { Logger } from 'winston';
-import { Symbols } from '../config/symbols.js';
-import { FailureStore } from '../data/failure-store.js';
+
 import { CharacterEmbedCreator } from '../../features/character/character-embed-creator.js';
-import { HelpEmbedCreator } from '../embeds/help-embed-creator.js';
-import { MoveListEmbedCreator } from '../../features/frame-data/move-list-embed-creator.js';
-import { NotFoundEmbedCreator } from '../embeds/not-found-embed-creator.js';
-import { SearchResultType } from '../models/search/search-result-type.js';
-import { MessageCleaner } from '../utils/message-cleaner.js';
-import { BaseInteractionHandler } from './base-interaction-handler.js';
-import { RoleEmbedCreator } from '../embeds/role-embed-creator.js';
-import { LogSingleton } from '../utils/logs-singleton.js';
-import { SearchResult } from '../search/search-result.js';
-import { FullSearch } from '../search/full-search.js';
-import { MentionEmbedCreator } from '../embeds/mention-embed-creator.js';
 import { createMoveEmbedCreator } from '../../features/frame-data/create-move-embed-creator.js';
 import { MoveEmbedCreator } from '../../features/frame-data/move-embed-creator.js';
+import { MoveListEmbedCreator } from '../../features/frame-data/move-list-embed-creator.js';
+import { Symbols } from '../config/symbols.js';
+import { FailureStore } from '../data/failure-store.js';
+import { HelpEmbedCreator } from '../embeds/help-embed-creator.js';
+import { MentionEmbedCreator } from '../embeds/mention-embed-creator.js';
+import { NotFoundEmbedCreator } from '../embeds/not-found-embed-creator.js';
+import { RoleEmbedCreator } from '../embeds/role-embed-creator.js';
+import { SearchResultType } from '../models/search/search-result-type.js';
+import { FullSearch } from '../search/full-search.js';
+import { SearchResult } from '../search/search-result.js';
+import { LogSingleton } from '../utils/logs-singleton.js';
+import { MessageCleaner } from '../utils/message-cleaner.js';
+import { BaseInteractionHandler } from './base-interaction-handler.js';
 
 @injectable()
 export class MessageInteractionHandler extends BaseInteractionHandler {
-  constructor(
+  public constructor(
     search: FullSearch,
-    @inject(Symbols.Logger) readonly logger: Logger,
+    @inject(Symbols.Logger) protected readonly logger: Logger,
     failureStore: FailureStore,
     @inject(Symbols.Client) private readonly client: Client
   ) {
     super(search, logger, failureStore);
   }
 
-  async handleMessage(message: Message, isUpdate = false): Promise<void> {
+  public async handleMessage(message: Message, isUpdate = false): Promise<void> {
     try {
       if (!message.channel.isTextBased() || message.channel instanceof StageChannel) {
         return;
@@ -86,6 +87,11 @@ export class MessageInteractionHandler extends BaseInteractionHandler {
           const movesEmbed = new MoveListEmbedCreator(searchResult.character);
           await message.reply({ embeds: movesEmbed.create() });
           break;
+        }
+        case SearchResultType.None: {
+          throw new Error(
+            'Case SearchResultType.None should not be handled here, it should be handled in the search function'
+          );
         }
       }
 
@@ -151,7 +157,11 @@ export class MessageInteractionHandler extends BaseInteractionHandler {
    * @param embedCreator the embed creator to use to create the reply.
    * @param searchResult the search result to use for the reply.
    */
-  private async sendNewReply(message: Message, embedCreator: MoveEmbedCreator, searchResult: SearchResult) {
+  private async sendNewReply(
+    message: Message,
+    embedCreator: MoveEmbedCreator,
+    searchResult: SearchResult
+  ): Promise<void> {
     const logger = LogSingleton.createContextLogger(message);
     // Check if the move and the searchResult are not null.
     // This should be already checked in the previous process so throw an error
@@ -196,7 +206,7 @@ export class MessageInteractionHandler extends BaseInteractionHandler {
     }
 
     if (content.length > 75) {
-      content = content.substring(0, 75) + '...';
+      content = `${content.substring(0, 75)}...`;
     }
 
     content = MessageCleaner.removeIllegalCharacters(content);

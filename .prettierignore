@@ -1,0 +1,2 @@
+# Ignore the framedata json file as its machine generated.
+src/assets/framedata.json

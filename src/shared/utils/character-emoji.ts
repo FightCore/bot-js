@@ -1,5 +1,6 @@
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class CharacterEmoji {
-  static getEmoteId(normalizedName: string): string | undefined {
+  public static getEmoteId(normalizedName: string): string | undefined {
     const emotes = [
       { id: '1253321851405467710', name: 'bowser' },
       { id: '1253321852504510464', name: 'captainfalcon' },

@@ -8,8 +8,9 @@ import { Hitbox } from '../../../shared/models/hitbox.js';
 import { Move } from '../../../shared/models/move.js';
 import { MoveType } from '../../../shared/models/move-type.js';
 
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class ShieldAdvantageCalculator {
-  static calculate(move: Move, hitbox: Hitbox): number | null {
+  public static calculate(move: Move, hitbox: Hitbox): number | null {
     const punishableFrames = this.calculatePunishableFrames(move, hitbox);
 
     // Reverse the punishable frames, this is how people see shield advantage.
@@ -20,7 +21,7 @@ export class ShieldAdvantageCalculator {
     return null;
   }
 
-  static calculatePunishableFrames(move: Move, hitbox: Hitbox): number | null {
+  public static calculatePunishableFrames(move: Move, hitbox: Hitbox): number | null {
     // If a move does not have a start, there is nothing we can do.
     switch (move.type) {
       case MoveType.air:
@@ -36,6 +37,14 @@ export class ShieldAdvantageCalculator {
         }
 
         return this.calculatePunishableFramesGround(move, hitbox);
+      case MoveType.dodge:
+      case MoveType.edgeAttack:
+      case MoveType.grab:
+      case MoveType.item:
+      case MoveType.movement:
+      case MoveType.tech:
+      case MoveType.throw:
+      case MoveType.unknown:
       default:
         return null;
     }
@@ -51,9 +60,9 @@ export class ShieldAdvantageCalculator {
     // The -1 here is doen cause else we calculate the frame the character is
     // actionable.
     if (move.iasa) {
-      return move.iasa - 1 - move.start! - hitbox.shieldstun;
+      return move.iasa - 1 - move.start - hitbox.shieldstun;
     } else {
-      return move.totalFrames - 1 - move.start! - hitbox.shieldstun;
+      return move.totalFrames - 1 - move.start - hitbox.shieldstun;
     }
   }
 

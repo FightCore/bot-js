@@ -1,9 +1,10 @@
 import { SeqTransport } from '@datalust/winston-seq';
-import winston, { Logger, createLogger, transports } from 'winston';
 import { CommandInteraction, Interaction, Message } from 'discord.js';
+import winston, { createLogger, Logger, transports } from 'winston';
 
+// eslint-disable-next-line @typescript-eslint/no-extraneous-class
 export class LogSingleton {
-  private static logger: Logger;
+  private static logger: Logger | undefined;
 
   public static getLogger(): Logger {
     if (LogSingleton.logger) {
@@ -11,21 +12,28 @@ export class LogSingleton {
     }
 
     const configuredTransports: winston.transport[] = [
+      // Problem is within Winston's type definitions for transports.
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
       new winston.transports.Console({
         format: winston.format.simple(),
       }),
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
       new transports.File({ filename: 'error.log', level: 'error' }),
+      // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
       new transports.File({ filename: 'combined.log' }),
     ];
 
     // Only add Seq when it is configured
     if (process.env.SEQ_URI) {
       configuredTransports.push(
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
         new SeqTransport({
           serverUrl: process.env.SEQ_URI,
           apiKey: process.env.SEQ_API_KEY,
-          onError: (e) => {
-            console.error(e);
+          onError: (e: unknown): void => {
+            // Logger failed to create, we need console instead for this.
+            // eslint-disable-next-line no-console
+            console.error('Error while logging to Seq', e);
           },
         })
       );

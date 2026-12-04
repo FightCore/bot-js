@@ -1,16 +1,18 @@
 import { injectable } from 'inversify';
-import { SearchStep } from '../search-step.js';
-import { IntermediateSearchResult } from '../intermediate-search-result.js';
+
 import { SearchResultType } from '../../models/search/search-result-type.js';
+import { IntermediateSearchResult } from '../intermediate-search-result.js';
+import { SearchStep } from '../search-step.js';
 import { SearchStepOrder } from '../search-step-order.js';
 
 @injectable()
 export class MoveListSearchStep implements SearchStep {
-  get order(): number {
+  public get order(): number {
     return SearchStepOrder.MoveList;
   }
-  search(searchResult: IntermediateSearchResult): IntermediateSearchResult | null {
-    if (!searchResult.character || searchResult.remainder.trim().length == 0) {
+
+  public search(searchResult: IntermediateSearchResult): IntermediateSearchResult | null {
+    if (!searchResult.character || searchResult.remainder.trim().length === 0) {
       return null;
     }
 

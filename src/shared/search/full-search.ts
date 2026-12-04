@@ -1,17 +1,18 @@
 import { injectable, multiInject } from 'inversify';
-import { SearchStep } from './search-step.js';
-import { Search } from '../data/search.js';
-import { SearchResult } from './search-result.js';
-import { Character } from '../models/character.js';
+
 import { CleanMessage } from '../cleaning/clean-message.js';
-import { IntermediateSearchResult } from './intermediate-search-result.js';
+import { Search } from '../data/search.js';
+import { Character } from '../models/character.js';
 import { SearchResultType } from '../models/search/search-result-type.js';
+import { IntermediateSearchResult } from './intermediate-search-result.js';
+import { SearchResult } from './search-result.js';
+import { SearchStep } from './search-step.js';
 
 @injectable()
 export class FullSearch {
   private readonly searchSteps: SearchStep[];
 
-  constructor(
+  public constructor(
     @multiInject('SearchSteps') searchSteps: SearchStep[],
     private readonly oldSearch: Search
   ) {
@@ -36,49 +37,46 @@ export class FullSearch {
       intermediateResult = result;
 
       if (result.isFinal) {
-        // return {
-        //   type: result.type,
-        //   character: result.character!,
-        //   move: result.move!,
-        //   possibleMoves: result.possibleMoves!,
-        // };
+        const { type, character, move, possibleMoves } = result;
 
-        switch (result.type) {
-          case SearchResultType.Character:
-            return {
-              type: SearchResultType.Character,
-              character: result.character!,
-            };
-          case SearchResultType.Move:
-            return {
-              type: SearchResultType.Move,
-              character: result.character!,
-              move: result.move!,
-              possibleMoves: result.possibleMoves!,
-            };
-          case SearchResultType.MoveList:
-            return {
-              type: SearchResultType.MoveList,
-              character: result.character!,
-              possibleMoves: result.possibleMoves!,
-            };
-          case SearchResultType.MoveNotFound:
-            return {
-              type: SearchResultType.MoveNotFound,
-              character: result.character!,
-            };
-          case SearchResultType.None:
-          case SearchResultType.NotFound:
-            return {
-              type: SearchResultType.NotFound,
-            };
-          case SearchResultType.Help:
-            return {
-              type: SearchResultType.Help,
-            };
-          default:
-            throw new Error(`Unknown search result type: ${result.type}`);
+        if (type === SearchResultType.Character) {
+          if (character === undefined) {
+            throw new Error('Final Character search result is missing a character');
+          }
+
+          return { type, character };
         }
+
+        if (type === SearchResultType.Move) {
+          if (character === undefined || move === undefined || possibleMoves === undefined) {
+            throw new Error('Final Move search result is missing a character, move or possible moves');
+          }
+
+          return { type, character, move, possibleMoves };
+        }
+
+        if (type === SearchResultType.MoveList) {
+          if (character === undefined || possibleMoves === undefined) {
+            throw new Error('Final MoveList search result is missing a character or possible moves');
+          }
+
+          return { type, character, possibleMoves };
+        }
+
+        if (type === SearchResultType.MoveNotFound) {
+          if (character === undefined) {
+            throw new Error('Final MoveNotFound search result is missing a character');
+          }
+
+          return { type, character };
+        }
+
+        if (type === SearchResultType.None || type === SearchResultType.NotFound) {
+          return { type: SearchResultType.NotFound };
+        }
+
+        // Only Help remains; adding a new SearchResultType makes this a compile error.
+        return { type };
       }
     }
 

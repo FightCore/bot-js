@@ -1,13 +1,14 @@
 import { CommandInteraction, Message } from 'discord.js';
 import { inject } from 'inversify';
 import { Logger } from 'winston';
+
 import { Symbols } from '../config/symbols.js';
 import { FailureStore } from '../data/failure-store.js';
 import { ErrorEmbedCreator } from '../embeds/error-embed-creator.js';
 import { FullSearch } from '../search/full-search.js';
 
 export class BaseInteractionHandler {
-  constructor(
+  public constructor(
     protected search: FullSearch,
     @inject(Symbols.Logger) protected logger: Logger,
     @inject(FailureStore) protected failureStore: FailureStore

@@ -1,20 +1,21 @@
-import { Message, Client, Interaction, PartialMessage, Partials, GatewayIntentBits, Events } from 'discord.js';
+import { Client, Events, GatewayIntentBits, Interaction, Message, PartialMessage, Partials } from 'discord.js';
 import { Container, inject, injectable } from 'inversify';
 import { Logger } from 'winston';
+
 import { RegisterCommands } from './shared/commands/register-commands.js';
 import { Symbols } from './shared/config/symbols.js';
 import { FailureStore } from './shared/data/failure-store.js';
 import { Loader } from './shared/data/loader.js';
+import { AutoCompleteInteractionHandler } from './shared/interactions/auto-complete-interaction-handler.js';
 import { CommandInteractionHandler } from './shared/interactions/command-interaction-handler.js';
 import { ComponentInteractionHandler } from './shared/interactions/component-interaction-handler.js';
 import { MessageInteractionHandler } from './shared/interactions/message-interaction-handler.js';
-import { AutoCompleteInteractionHandler } from './shared/interactions/auto-complete-interaction-handler.js';
 
 @injectable()
 export class DiscordClient {
   private client: Client;
 
-  constructor(
+  public constructor(
     @inject(Loader) private dataLoader: Loader,
     @inject(Symbols.Logger) private logger: Logger,
     private failureStore: FailureStore,
@@ -28,30 +29,53 @@ export class DiscordClient {
     }
 
     this.dataLoader.ensureLoaded();
+
     this.client = new Client({
       intents: intents,
       partials: [Partials.Channel],
     });
 
-    this.client.on(Events.MessageCreate, this.handleMessage.bind(this));
-    this.client.on(Events.InteractionCreate, this.handleInteraction.bind(this));
-    this.client.on(Events.MessageUpdate, this.handleMessageUpdate.bind(this));
+    this.client.on(Events.MessageCreate, (message) => {
+      this.handleMessage(message).catch((error: unknown) => {
+        this.logger.error('Error handling message', error);
+      });
+    });
 
-    this.client.once('clientReady', async () => {
+    this.client.on(Events.InteractionCreate, (message) => {
+      this.handleInteraction(message).catch((error: unknown) => {
+        this.logger.error('Error handling interaction', error);
+      });
+    });
+
+    this.client.on(Events.MessageUpdate, (oldMessage, newMessage) => {
+      this.handleMessageUpdate(oldMessage, newMessage).catch((error: unknown) => {
+        this.logger.error('Error handling message update', error);
+      });
+    });
+
+    this.client.once('clientReady', () => {
       this.logger.info('Client ready!');
       this.container.bind<Client>(Symbols.Client).toConstantValue(this.client);
-      this.container.get<RegisterCommands>(RegisterCommands).register();
+      this.container
+        .get<RegisterCommands>(RegisterCommands)
+        .register()
+        .catch((error: unknown) => {
+          this.logger.error('Error registering commands', error);
+        });
     });
   }
 
   public login(): void {
-    this.client.login(process.env.TOKEN);
+    this.client.login(process.env.TOKEN).catch((error: unknown) => {
+      this.logger.error('Error logging in', error);
+    });
   }
 
   private async handleInteraction(interaction: Interaction): Promise<void> {
     const commandInteractionHandler = this.container.get<CommandInteractionHandler>(CommandInteractionHandler);
     const componentInteractionHandler = this.container.get<ComponentInteractionHandler>(ComponentInteractionHandler);
-    const autoCompleteInteractionHandler = this.container.get<AutoCompleteInteractionHandler>(AutoCompleteInteractionHandler);
+    const autoCompleteInteractionHandler =
+      this.container.get<AutoCompleteInteractionHandler>(AutoCompleteInteractionHandler);
     try {
       if (
         !interaction.isButton() &&
@@ -85,19 +109,19 @@ export class DiscordClient {
     }
   }
 
-  private async handleMessage(message: Message<boolean> | PartialMessage): Promise<void> {
+  private async handleMessage(message: Message | PartialMessage): Promise<void> {
     const handler = this.container.get<MessageInteractionHandler>(MessageInteractionHandler);
-    await handler.handleMessage(message as Message<boolean>, false);
+    await handler.handleMessage(message as Message, false);
   }
 
   private async handleMessageUpdate(
-    _oldMessage: Message<boolean> | PartialMessage,
-    newMessage: Message<boolean> | PartialMessage
+    _oldMessage: Message | PartialMessage,
+    newMessage: Message | PartialMessage
   ): Promise<void> {
     if (!this.failureStore.contains(newMessage.id)) {
       return;
     }
     const handler = this.container.get<MessageInteractionHandler>(MessageInteractionHandler);
-    await handler.handleMessage(newMessage as Message<boolean>, true);
+    await handler.handleMessage(newMessage as Message, true);
   }
 }

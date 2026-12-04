@@ -1,10 +1,11 @@
 import { APIEmbedField } from 'discord.js';
+
 import { BodyFormatter } from '../../../shared/embeds/formatting/body-formatter.js';
 import { LineProperty } from '../../../shared/embeds/formatting/line-property.js';
 import { Hitbox } from '../../../shared/models/hitbox.js';
 import { Move } from '../../../shared/models/move.js';
 import { ExpandedHit } from '../../../shared/utils/hitbox-utils.js';
-import { HitlagFieldCreator } from '../field-creator/hitlag-field-creator.js';
+import { createHitlagFields } from '../field-creator/hitlag-field-creator.js';
 import { ShieldAdvantageFieldCreator } from '../field-creator/shield-advantage-field-creator.js';
 
 /**
@@ -13,7 +14,10 @@ import { ShieldAdvantageFieldCreator } from '../field-creator/shield-advantage-f
  * @returns the display name of the hit.
  */
 export function getHitName(hit: ExpandedHit): string {
-  const name = hit.name ? hit.name : `Frames ${hit.aggregatedStart} - ${hit.aggregatedEnd}`;
+  const name =
+    hit.name === undefined || hit.name === ''
+      ? `Frames ${hit.aggregatedStart.toString()} - ${hit.aggregatedEnd.toString()}`
+      : hit.name;
   if (name === 'unknown') {
     return 'All hits';
   }
@@ -30,19 +34,19 @@ export function getHitName(hit: ExpandedHit): string {
 export function createHitField(hit: ExpandedHit, move: Move): APIEmbedField {
   let text = '';
   if (hit.timings.length > 1) {
-    text += '**Hits**: ' + hit.timings.join(', ') + '\n';
+    text += `**Hits**: ${hit.timings.join(', ')}\n`;
   }
 
   text += formatHitboxes(hit.hitboxes);
 
-  const hitlagInfo = HitlagFieldCreator.createHitlagFields(hit.hitboxes);
+  const hitlagInfo = createHitlagFields(hit.hitboxes);
   if (hitlagInfo) {
-    text += '\n' + hitlagInfo;
+    text += `\n${hitlagInfo}`;
   }
 
   const shieldAdvantageInfo = ShieldAdvantageFieldCreator.createShieldAdvantageField(hit.hitboxes, move);
   if (shieldAdvantageInfo) {
-    text += '\n' + shieldAdvantageInfo;
+    text += `\n${shieldAdvantageInfo}`;
   }
 
   return {
@@ -71,7 +75,9 @@ function formatHitboxes(hitboxes: Hitbox[]): string {
     {
       title: 'Effect',
       // Filter out the "Normal" effects cause they don't say anything.
-      value: sortedHitboxes.map((hitbox) => (hitbox.effect === 'Normal' || hitbox.effect == '' ? null : hitbox.effect)).join('/'),
+      value: sortedHitboxes
+        .map((hitbox) => (hitbox.effect === 'Normal' || hitbox.effect === '' ? null : hitbox.effect))
+        .join('/'),
     },
     {
       title: 'Base knockback',
@@ -91,5 +97,5 @@ function formatHitboxes(hitboxes: Hitbox[]): string {
     },
   ];
 
-  return BodyFormatter.create(properties) as string;
+  return BodyFormatter.create(properties) ?? '';
 }

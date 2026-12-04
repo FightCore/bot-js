@@ -1,4 +1,5 @@
 import { Colors, EmbedBuilder } from 'discord.js';
+
 import { BaseEmbedCreator } from './base-embed-creator.js';
 
 export class RoleEmbedCreator extends BaseEmbedCreator {

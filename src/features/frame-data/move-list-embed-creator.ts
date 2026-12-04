@@ -1,12 +1,13 @@
 import { APIEmbedField, EmbedBuilder } from 'discord.js';
+
+import { BaseEmbedCreator } from '../../shared/embeds/base-embed-creator.js';
 import { Character } from '../../shared/models/character.js';
 import { MoveType } from '../../shared/models/move-type.js';
-import { BaseEmbedCreator } from '../../shared/embeds/base-embed-creator.js';
 
 export class MoveListEmbedCreator extends BaseEmbedCreator {
   private botName: string;
   private character: Character;
-  constructor(character: Character) {
+  public constructor(character: Character) {
     super();
     this.botName = process.env.BOT_NAME ?? 'FightCore';
     this.character = character;

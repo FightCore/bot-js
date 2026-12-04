@@ -1,6 +1,7 @@
 import { ActionRowBuilder, StringSelectMenuBuilder } from 'discord.js';
-import { Move } from '../../../shared/models/move.js';
+
 import { CustomInteractionType } from '../../../shared/interactions/custom-interaction-type.js';
+import { Move } from '../../../shared/models/move.js';
 
 export function createPossibleMoveSelectComponent(possibleMoves: Move[]): ActionRowBuilder<StringSelectMenuBuilder> {
   // Add the select menu to the row.
@@ -15,8 +16,8 @@ export function createPossibleMoveSelectComponent(possibleMoves: Move[]): Action
           return {
             label: move.name,
             description: move.name,
-            value: `${CustomInteractionType.CorrectMove}:${move.id}`,
-            customId: `${CustomInteractionType.CorrectMove}:${move.id}`,
+            value: `${CustomInteractionType.CorrectMove}:${move.id.toString()}`,
+            customId: `${CustomInteractionType.CorrectMove}:${move.id.toString()}`,
           };
         })
       )

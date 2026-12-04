@@ -1,9 +1,9 @@
 import { Character } from '../../models/character.js';
 
 export class AliasRecord {
-  name!: string;
-  names!: string[];
-  moves?: Map<string, string>;
-  fightCoreId!: number;
-  character?: Character;
+  public name!: string;
+  public names!: string[];
+  public moves?: Map<string, string>;
+  public fightCoreId!: number;
+  public character?: Character;
 }
