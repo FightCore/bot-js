@@ -43,7 +43,7 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
 
     const sections = value.split(':');
 
-    if (sections[0] === CustomInteractionType.KnockbackView) {
+    if (isCustomInteractionType(sections[0]) && sections[0] === CustomInteractionType.KnockbackView) {
       await this.handleKnockbackView(interaction, sections, isFromOriginalUser);
       return;
     }
