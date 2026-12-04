@@ -1,11 +1,13 @@
-import { ButtonInteraction, StringSelectMenuInteraction } from 'discord.js';
+import { ButtonInteraction, MessageFlags, StringSelectMenuInteraction } from 'discord.js';
 import { inject, injectable } from 'inversify';
 import { Logger } from 'winston';
 
 import { createMoveEmbedCreator } from '../../features/frame-data/create-move-embed-creator.js';
 import { MoveEmbedCreator } from '../../features/frame-data/move-embed-creator.js';
+import { buildKnockbackMessage, parseKnockbackViewId } from '../../features/knockback/knockback-message-builder.js';
 import { Symbols } from '../config/symbols.js';
 import { FailureStore } from '../data/failure-store.js';
+import { Loader } from '../data/loader.js';
 import { SearchResultType } from '../models/search/search-result-type.js';
 import { FullSearch } from '../search/full-search.js';
 import { FightcoreMoveIdPrefix } from '../search/search-custom-prefixes.js';
@@ -16,7 +18,12 @@ import { CustomInteractionType, isCustomInteractionType } from './custom-interac
 
 @injectable()
 export class ComponentInteractionHandler extends BaseInteractionHandler {
-  public constructor(search: FullSearch, @inject(Symbols.Logger) logger: Logger, failureStore: FailureStore) {
+  public constructor(
+    search: FullSearch,
+    @inject(Symbols.Logger) logger: Logger,
+    failureStore: FailureStore,
+    @inject(Loader) private loader: Loader
+  ) {
     super(search, logger, failureStore);
   }
 
@@ -35,6 +42,11 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
     const value = interaction.isStringSelectMenu() ? interaction.values[0] : interaction.customId;
 
     const sections = value.split(':');
+
+    if (sections[0] === CustomInteractionType.KnockbackView) {
+      await this.handleKnockbackView(interaction, sections, isFromOriginalUser);
+      return;
+    }
 
     let embedCreator: MoveEmbedCreator;
 
@@ -65,6 +77,7 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
         embedCreator = createMoveEmbedCreator(characterMove.move, characterMove.character);
         break;
       }
+      case CustomInteractionType.KnockbackView:
       case CustomInteractionType.AlternativeAnimation: {
         throw new Error('Not implemented yet: CustomInteractionType.AlternativeAnimation case');
       }
@@ -93,6 +106,31 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
         embeds: embedCreator.createEmbed(),
         components: embedCreator.createComponents(),
       });
+    }
+  }
+
+  private async handleKnockbackView(
+    interaction: ButtonInteraction | StringSelectMenuInteraction,
+    sections: string[],
+    isFromOriginalUser: boolean
+  ): Promise<void> {
+    const logger = LogSingleton.createContextLogger(interaction);
+    const state = parseKnockbackViewId(sections);
+    const characterMove = state ? this.search.search(FightcoreMoveIdPrefix + state.moveId.toString()) : undefined;
+    if (!state || characterMove?.type !== SearchResultType.Move) {
+      logger.error('Move not found for knockback interaction');
+      return;
+    }
+
+    const characters = this.loader.data.filter((character) => character.characterStatistics.weight > 0);
+    const target = characters.find((character) => character.id === state.targetId);
+    const message = buildKnockbackMessage(characterMove.character, characterMove.move, state.mode, target, characters);
+
+    if (isFromOriginalUser) {
+      await interaction.update(message);
+    } else {
+      // Others get their own copy so they don't change the original poster's view.
+      await interaction.reply({ ...message, flags: [message.flags, MessageFlags.Ephemeral] });
     }
   }
 }

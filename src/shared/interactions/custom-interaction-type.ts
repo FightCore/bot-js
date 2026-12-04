@@ -3,6 +3,7 @@ export enum CustomInteractionType {
   AerialMove = 'aerial-move',
   HitSelect = 'hit-select',
   AlternativeAnimation = 'alternative-animation',
+  KnockbackView = 'kb-view',
 }
 
 export function isCustomInteractionType(value: string): value is CustomInteractionType {
