@@ -95,8 +95,8 @@ export class MoveEmbedCreator extends BaseEmbedCreator {
       return this.hits;
     }
 
-    const hit = this.hits[this.options.hitIndex];
-    return [hit];
+    const hit = this.hits[this.options.hitIndex] as ExpandedHit | undefined;
+    return hit ? [hit] : [];
   }
 
   /**
