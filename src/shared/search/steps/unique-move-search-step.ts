@@ -54,6 +54,7 @@ export class UniqueMoveSearchStep implements SearchStep {
       move: move,
       remainder: '',
       isFinal: true,
+      possibleMoves: [],
     };
   }
 }
