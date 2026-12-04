@@ -287,6 +287,11 @@ function createAllCharactersBody(rows: HitboxRow[], characters: Character[], inf
   pushResults();
 
   const body = blocks.join('\n\n');
+
+  if (body.length === 0) {
+    return 'This move has no hitboxes.';
+  }
+
   if (body.length > MAX_BODY_LENGTH) {
     return 'This move has too many hitboxes to list for every character. Pick a target below or open the move on FightCore.';
   }
