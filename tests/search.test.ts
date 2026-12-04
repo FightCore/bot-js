@@ -9,6 +9,14 @@ import { AliasParser } from '../src/shared/data/alias-parser.js';
 import { Loader } from '../src/shared/data/loader.js';
 import { Search } from '../src/shared/data/search.js';
 import { SearchResultType } from '../src/shared/models/search/search-result-type.js';
+import { FullSearch } from '../src/shared/search/full-search.js';
+import { CharacterSearchStep } from '../src/shared/search/steps/character-search-step.js';
+import { FindMoveSearchStep } from '../src/shared/search/steps/find-move-search-step.js';
+import { HelpSearchStep } from '../src/shared/search/steps/help-search-step.js';
+import { MoveIdSearchStep } from '../src/shared/search/steps/move-id-search-step.js';
+import { MoveListSearchStep } from '../src/shared/search/steps/move-list-search-step.js';
+import { SingleMoveSearchStep } from '../src/shared/search/steps/single-move-search-step.js';
+import { UniqueMoveSearchStep } from '../src/shared/search/steps/unique-move-search-step.js';
 
 test('Ensure search works with characters', () => {
   const search = setupSearch();
@@ -27,7 +35,7 @@ test('Ensure search works with an alias', () => {
 });
 
 test('Ensure move search works for a basic move', () => {
-  const search = setupSearch();
+  const search = setupFullSearch();
   const move = search.search('marth fsmash');
   expect(move).toBeDefined();
   expect(move.type).toBe(SearchResultType.Move);
@@ -53,7 +61,7 @@ describe('Ensure move search works with different cases', () => {
   test.each(cases)(
     'Ensure move search works for %s',
     (query: string, expectedCharacter: string, expectedMove: string) => {
-      const search = setupSearch();
+      const search = setupFullSearch();
       const move = search.search(query);
       expect(move).toBeDefined();
       expect(move.type).toBe(SearchResultType.Move);
@@ -144,7 +152,7 @@ describe('Ensure character-specific move aliases resolve to the correct move', (
   ];
 
   test.each(cases)('Ensure "%s" resolves to %s / %s', (query, expectedCharacter, expectedMove) => {
-    const search = setupSearch();
+    const search = setupFullSearch();
     const move = search.search(query);
     expect(move).toBeDefined();
     expect(move.type).toBe(SearchResultType.Move);
@@ -201,7 +209,7 @@ describe('Ensure global move aliases resolve consistently across characters', ()
   ];
 
   test.each(cases)('Ensure "%s" resolves to %s / %s', (query, expectedCharacter, expectedMove) => {
-    const search = setupSearch();
+    const search = setupFullSearch();
     const move = search.search(query);
     expect(move).toBeDefined();
     expect(move.type).toBe(SearchResultType.Move);
@@ -244,7 +252,7 @@ describe('Ensure common misspellings and shorthand still resolve', () => {
   ];
 
   test.each(cases)('Ensure "%s" resolves to %s / %s', (query, expectedCharacter, expectedMove) => {
-    const search = setupSearch();
+    const search = setupFullSearch();
     const move = search.search(query);
     expect(move).toBeDefined();
     expect(move.type).toBe(SearchResultType.Move);
@@ -257,9 +265,8 @@ describe('Ensure common misspellings and shorthand still resolve', () => {
   });
 });
 
-function setupSearch(): Search {
-  // Create a silent unit test logger.
-  const logger = winston.createLogger({
+function createSilentLogger(): winston.Logger {
+  return winston.createLogger({
     transports: [
       // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
       new winston.transports.Console({
@@ -268,9 +275,32 @@ function setupSearch(): Search {
       }),
     ],
   });
+}
 
+function createAliasParser(logger: winston.Logger): AliasParser {
   const loader = new Loader(logger);
   loader.ensureLoaded();
-  const aliasParser = new AliasParser(loader);
-  return new Search(aliasParser);
+  return new AliasParser(loader);
+}
+
+function setupSearch(): Search {
+  return new Search(createAliasParser(createSilentLogger()));
+}
+
+function setupFullSearch(): FullSearch {
+  const logger = createSilentLogger();
+  const aliasParser = createAliasParser(logger);
+
+  return new FullSearch(
+    [
+      new UniqueMoveSearchStep(aliasParser, logger),
+      new HelpSearchStep(),
+      new CharacterSearchStep(aliasParser),
+      new MoveListSearchStep(),
+      new SingleMoveSearchStep(aliasParser),
+      new FindMoveSearchStep(aliasParser),
+      new MoveIdSearchStep(aliasParser),
+    ],
+    new Search(aliasParser)
+  );
 }
