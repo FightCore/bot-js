@@ -1,12 +1,17 @@
 import { ActionRowBuilder, StringSelectMenuBuilder } from 'discord.js';
 
-import { createHitSelectInteractionId } from '../../../shared/interactions/create-interaction-id.js';
+import { createMoveSelectInteractionId } from '../../../shared/interactions/create-interaction-id.js';
 import { CustomInteractionType } from '../../../shared/interactions/custom-interaction-type.js';
 import { Move } from '../../../shared/models/move.js';
 import { ExpandedHit } from '../../../shared/utils/hitbox-utils.js';
 import { getHitName } from '../fields/hit-field.js';
 
-export function createHitSelectComponent(move: Move, hits: ExpandedHit[]): ActionRowBuilder<StringSelectMenuBuilder> {
+export function createHitSelectComponent(
+  move: Move,
+  animationIndex: number | undefined,
+  hitIndex: number | undefined,
+  hits: ExpandedHit[]
+): ActionRowBuilder<StringSelectMenuBuilder> {
   return new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
     new StringSelectMenuBuilder()
       // Set the select id to later query for.
@@ -19,7 +24,8 @@ export function createHitSelectComponent(move: Move, hits: ExpandedHit[]): Actio
           return {
             label: name,
             description: name,
-            value: createHitSelectInteractionId(move.id, { hitIndex: index }),
+            value: createMoveSelectInteractionId(move.id, index, animationIndex),
+            default: hitIndex === index,
           };
         })
       )

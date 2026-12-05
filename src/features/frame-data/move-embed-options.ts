@@ -4,4 +4,5 @@
  */
 export interface MoveEmbedOptions {
   hitIndex?: number;
+  animationIndex?: number;
 }

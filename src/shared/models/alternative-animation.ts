@@ -7,3 +7,7 @@ export interface AlternativeAnimation {
   pngUrl: string;
   credit: AnimationCredit;
 }
+
+export function sortAlternativeAnimation(a: AlternativeAnimation, b: AlternativeAnimation): number {
+  return a.description.localeCompare(b.description);
+}

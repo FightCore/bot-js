@@ -356,7 +356,7 @@ function createButtons(state: KnockbackViewState, character: Character, move: Mo
   return new ActionRowBuilder<ButtonBuilder>().addComponents(...modeButtons, allButton, linkButton);
 }
 
-function emoteOrEmpty(character: Character): string {
+export function emoteOrEmpty(character: Character): string {
   const emote = CharacterEmoji.getEmoteId(character.normalizedName);
   // TODO: Use the game character names instead of emotes when not available.
   // This should be built into the emote id function.
