@@ -2,7 +2,9 @@ import { EmbedBuilder, StringSelectMenuBuilder } from 'discord.js';
 import { expect, test } from 'vitest';
 
 import { MoveEmbedCreator } from '../src/features/frame-data/move-embed-creator.js';
+import { createMoveSelectInteractionId } from '../src/shared/interactions/create-interaction-id.js';
 import { AlternativeAnimation } from '../src/shared/models/alternative-animation.js';
+import { Move } from '../src/shared/models/move.js';
 import { versionNumber } from '../src/shared/version-number.js';
 import { createCharacter, createMove } from './create-data.js';
 import { getEmbedJson, getMarth, getMarthFTilt } from './move-embed-data.js';
@@ -139,4 +141,127 @@ test('Ensure hit and animation selects are hidden when there are possible moves'
   expect(components).toHaveLength(1);
   const select = components[0].components[0] as StringSelectMenuBuilder;
   expect(select.data.custom_id).toBe('select');
+});
+
+const defaultGifUrl = 'https://i.fightcore.gg/moves/default.gif';
+const defaultCredit = { name: 'Default Animator', url: 'https://example.com/default' };
+
+function createNamedAlternativeAnimation(name: string): AlternativeAnimation {
+  return {
+    description: name,
+    gifUrl: `https://i.fightcore.gg/moves/${name}.gif`,
+    webmUrl: `https://i.fightcore.gg/moves/${name}.webm`,
+    pngUrl: `https://i.fightcore.gg/moves/${name}.png`,
+    credit: { name: `Animator ${name}`, url: `https://example.com/${name}` },
+  };
+}
+
+function createGiflessAlternativeAnimation(name: string, gifUrl: '' | null | undefined): AlternativeAnimation {
+  // The model types gifUrl as a string, but the data may leave it empty or out.
+  return { ...createNamedAlternativeAnimation(name), gifUrl: gifUrl as unknown as string };
+}
+
+function createMoveWithAlternatives(alternativeAnimations: AlternativeAnimation[]): Move {
+  const move = createMove();
+  move.id = 42;
+  move.gifUrl = defaultGifUrl;
+  move.animationCredit = defaultCredit;
+  move.alternativeAnimations = alternativeAnimations;
+  return move;
+}
+
+function getAlternativeAnimationSelect(move: Move): StringSelectMenuBuilder {
+  const components = new MoveEmbedCreator(move, createCharacter()).createComponents();
+  expect(components).toHaveLength(1);
+  return components[0].components[0] as StringSelectMenuBuilder;
+}
+
+const missingGifUrls = [
+  ['empty string', ''],
+  ['undefined', undefined],
+  ['null', null],
+] as const;
+
+test('Ensure alternative animations are sorted by description in the select', () => {
+  const move = createMoveWithAlternatives([
+    createNamedAlternativeAnimation('Charlie'),
+    createNamedAlternativeAnimation('Alpha'),
+    createNamedAlternativeAnimation('Bravo'),
+  ]);
+
+  const select = getAlternativeAnimationSelect(move);
+
+  expect(select.options.map((option) => option.data.label)).toEqual(['Default', 'Alpha', 'Bravo', 'Charlie']);
+  expect(select.options.map((option) => option.data.value)).toEqual([
+    createMoveSelectInteractionId(move.id, undefined, undefined),
+    createMoveSelectInteractionId(move.id, undefined, 0),
+    createMoveSelectInteractionId(move.id, undefined, 1),
+    createMoveSelectInteractionId(move.id, undefined, 2),
+  ]);
+});
+
+test('Ensure the embed uses the sorted alternative animation order', () => {
+  const move = createMoveWithAlternatives([
+    createNamedAlternativeAnimation('Charlie'),
+    createNamedAlternativeAnimation('Alpha'),
+    createNamedAlternativeAnimation('Bravo'),
+  ]);
+
+  const embed = new MoveEmbedCreator(move, createCharacter(), { animationIndex: 0 }).createEmbed()[0];
+
+  expect(embed.data.image?.url).toBe(`https://i.fightcore.gg/moves/Alpha.gif?version=${versionNumber}`);
+  expect(getExtrasValue(embed)).toContain('-# Animation by [Animator Alpha](https://example.com/Alpha)');
+});
+
+test.each(missingGifUrls)('Ensure alternative animations with a %s gif are left out of the select', (_, gifUrl) => {
+  const move = createMoveWithAlternatives([
+    createNamedAlternativeAnimation('Alpha'),
+    createGiflessAlternativeAnimation('Bravo', gifUrl),
+    createNamedAlternativeAnimation('Charlie'),
+  ]);
+
+  const select = getAlternativeAnimationSelect(move);
+
+  expect(select.options.map((option) => option.data.label)).toEqual(['Default', 'Alpha', 'Charlie']);
+  expect(select.options.map((option) => option.data.value)).toEqual([
+    createMoveSelectInteractionId(move.id, undefined, undefined),
+    createMoveSelectInteractionId(move.id, undefined, 0),
+    createMoveSelectInteractionId(move.id, undefined, 1),
+  ]);
+});
+
+test.each(missingGifUrls)('Ensure the embed skips alternative animations with a %s gif when indexing', (_, gifUrl) => {
+  const move = createMoveWithAlternatives([
+    createNamedAlternativeAnimation('Alpha'),
+    createGiflessAlternativeAnimation('Bravo', gifUrl),
+    createNamedAlternativeAnimation('Charlie'),
+  ]);
+
+  const embed = new MoveEmbedCreator(move, createCharacter(), { animationIndex: 1 }).createEmbed()[0];
+
+  expect(embed.data.image?.url).toBe(`https://i.fightcore.gg/moves/Charlie.gif?version=${versionNumber}`);
+  expect(getExtrasValue(embed)).toContain('-# Animation by [Animator Charlie](https://example.com/Charlie)');
+});
+
+test.each(missingGifUrls)('Ensure no alternative animation select is added when every gif is %s', (_, gifUrl) => {
+  const move = createMoveWithAlternatives([
+    createGiflessAlternativeAnimation('Alpha', gifUrl),
+    createGiflessAlternativeAnimation('Bravo', gifUrl),
+  ]);
+
+  const components = new MoveEmbedCreator(move, createCharacter()).createComponents();
+
+  expect(components).toEqual([]);
+});
+
+test.each(missingGifUrls)('Ensure the embed falls back to the default animation when every gif is %s', (_, gifUrl) => {
+  const move = createMoveWithAlternatives([
+    createGiflessAlternativeAnimation('Alpha', gifUrl),
+    createGiflessAlternativeAnimation('Bravo', gifUrl),
+  ]);
+
+  const embed = new MoveEmbedCreator(move, createCharacter(), { animationIndex: 0 }).createEmbed()[0];
+
+  expect(embed.data.image?.url).toBe(`${defaultGifUrl}?version=${versionNumber}`);
+  expect(getExtrasValue(embed)).toContain('-# Animation by [Default Animator](https://example.com/default)');
 });

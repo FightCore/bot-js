@@ -8,7 +8,7 @@ import {
 } from 'discord.js';
 
 import { BaseEmbedCreator } from '../../shared/embeds/base-embed-creator.js';
-import { AlternativeAnimation } from '../../shared/models/alternative-animation.js';
+import { AlternativeAnimation, sortAlternativeAnimation } from '../../shared/models/alternative-animation.js';
 import { Character } from '../../shared/models/character.js';
 import { Move } from '../../shared/models/move.js';
 import { MoveType } from '../../shared/models/move-type.js';
@@ -96,12 +96,22 @@ export class MoveEmbedCreator extends BaseEmbedCreator {
     // Only show the hit/animation selector if there are no other possible moves.
     if (possibleMoves === undefined || possibleMoves.length === 0) {
       if (this.options.hitIndex !== undefined) {
-        result.push(createHitSelectComponent(this.move, this.options.animationIndex, this.hits));
+        result.push(createHitSelectComponent(this.move, this.options.animationIndex, this.options.hitIndex, this.hits));
       }
 
-      if (this.move.alternativeAnimations && this.move.alternativeAnimations.length > 0) {
+      if (
+        this.move.alternativeAnimations &&
+        this.move.alternativeAnimations.length > 0 &&
+        // Only GIFs are shown to discord, if none have a gif it would be an empty select.
+        this.move.alternativeAnimations.some((animation) => animation.gifUrl)
+      ) {
         result.push(
-          createAlternativeAnimationSelectComponent(this.move, this.options.hitIndex, this.move.alternativeAnimations)
+          createAlternativeAnimationSelectComponent(
+            this.move,
+            this.options.hitIndex,
+            this.options.animationIndex,
+            this.move.alternativeAnimations
+          )
         );
       }
     }
@@ -150,7 +160,9 @@ export class MoveEmbedCreator extends BaseEmbedCreator {
       return undefined;
     }
 
-    const filteredAnimations = this.move.alternativeAnimations.filter((animation) => animation.gifUrl);
+    const filteredAnimations = this.move.alternativeAnimations
+      .filter((animation) => animation.gifUrl)
+      .sort(sortAlternativeAnimation);
     if (filteredAnimations.length > this.options.animationIndex) {
       return filteredAnimations[this.options.animationIndex];
     }

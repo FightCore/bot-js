@@ -9,6 +9,7 @@ import { getHitName } from '../fields/hit-field.js';
 export function createHitSelectComponent(
   move: Move,
   animationIndex: number | undefined,
+  hitIndex: number | undefined,
   hits: ExpandedHit[]
 ): ActionRowBuilder<StringSelectMenuBuilder> {
   return new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
@@ -24,6 +25,7 @@ export function createHitSelectComponent(
             label: name,
             description: name,
             value: createMoveSelectInteractionId(move.id, index, animationIndex),
+            default: hitIndex === index,
           };
         })
       )
