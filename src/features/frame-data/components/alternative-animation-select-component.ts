@@ -20,13 +20,15 @@ export function createAlternativeAnimationSelectComponent(
           description: 'The default animation',
           value: createMoveSelectInteractionId(move.id, hitIndex, undefined),
         },
-        ...alternativeAnimations.map((animation, index) => {
-          return {
-            label: animation.description,
-            description: animation.description,
-            value: createMoveSelectInteractionId(move.id, hitIndex, index),
-          };
-        }),
+        ...alternativeAnimations
+          .filter((animation) => animation.gifUrl)
+          .map((animation, index) => {
+            return {
+              label: animation.description,
+              description: animation.description,
+              value: createMoveSelectInteractionId(move.id, hitIndex, index),
+            };
+          }),
       ])
   );
 }

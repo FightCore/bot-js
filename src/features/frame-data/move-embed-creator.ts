@@ -49,16 +49,12 @@ export class MoveEmbedCreator extends BaseEmbedCreator {
       extraValues.push('-# Hitbox Colors: id0=Red, id1=Green, id2=Purple, id3=Orange');
     }
 
-    if (
-      this.options.animationIndex !== undefined &&
-      this.move.alternativeAnimations &&
-      this.move.alternativeAnimations.length > this.options.animationIndex
-    ) {
-      const animation = this.move.alternativeAnimations[this.options.animationIndex] as
-        AlternativeAnimation | undefined;
-      if (animation?.credit !== undefined) {
-        extraValues.push(`-# Animation by [${animation.credit.name}](${animation.credit.url})`);
-      }
+    const selectedAlternativeAnimation = this.getAlternativeAnimation();
+
+    if (selectedAlternativeAnimation?.credit !== undefined) {
+      extraValues.push(
+        `-# Animation by [${selectedAlternativeAnimation.credit.name}](${selectedAlternativeAnimation.credit.url})`
+      );
     } else if (this.move.animationCredit) {
       extraValues.push(`-# Animation by [${this.move.animationCredit.name}](${this.move.animationCredit.url})`);
     }
@@ -81,18 +77,8 @@ export class MoveEmbedCreator extends BaseEmbedCreator {
       moveEmbed.setDescription(description);
     }
 
-    if (
-      this.options.animationIndex !== undefined &&
-      this.move.alternativeAnimations &&
-      this.move.alternativeAnimations.length > this.options.animationIndex
-    ) {
-      const animation = this.move.alternativeAnimations[this.options.animationIndex] as
-        AlternativeAnimation | undefined;
-      if (animation?.gifUrl === undefined) {
-        moveEmbed.setImage(`${this.move.gifUrl}?version=${versionNumber}`);
-      } else {
-        moveEmbed.setImage(`${animation.gifUrl}?version=${versionNumber}`);
-      }
+    if (selectedAlternativeAnimation !== undefined) {
+      moveEmbed.setImage(`${selectedAlternativeAnimation.gifUrl}?version=${versionNumber}`);
     } else if (this.move.gifUrl) {
       moveEmbed.setImage(`${this.move.gifUrl}?version=${versionNumber}`);
     } else {
@@ -157,5 +143,18 @@ export class MoveEmbedCreator extends BaseEmbedCreator {
     }
 
     return this.character.moves.find((move) => move.normalizedName === aerialName);
+  }
+
+  private getAlternativeAnimation(): AlternativeAnimation | undefined {
+    if (this.options.animationIndex === undefined || this.move.alternativeAnimations === undefined) {
+      return undefined;
+    }
+
+    const filteredAnimations = this.move.alternativeAnimations.filter((animation) => animation.gifUrl);
+    if (filteredAnimations.length > this.options.animationIndex) {
+      return filteredAnimations[this.options.animationIndex];
+    }
+
+    return undefined;
   }
 }
