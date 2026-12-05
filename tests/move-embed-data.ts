@@ -227,7 +227,7 @@ export function getEmbedJson(): APIEmbed {
       icon_url: 'https://i.fightcore.gg/clients/fightcore.png',
     },
     timestamp: '2024-08-11T12:22:23.399Z',
-    title: 'Marth - Up Tilt',
+    title: '<:a:1253321872628514868> Marth - Up Tilt',
     url: 'https://fightcore.gg/characters/222/marth/moves/828/utilt?referer=fightcore_bot',
     color: 11134461,
     fields: [
@@ -264,8 +264,8 @@ export function getEmbedJson(): APIEmbed {
         inline: true,
       },
       {
-        name: 'Hitbox Colors',
-        value: 'id0=Red, id1=Green, id2=Purple, id3=Orange',
+        name: '',
+        value: '-# Hitbox Colors: id0=Red, id1=Green, id2=Purple, id3=Orange',
       },
     ],
     description: '**Total frames**: 39\n**Hit**: 6-12\n**IASA**: 32',
