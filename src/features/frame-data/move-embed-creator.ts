@@ -8,13 +8,16 @@ import {
 } from 'discord.js';
 
 import { BaseEmbedCreator } from '../../shared/embeds/base-embed-creator.js';
+import { AlternativeAnimation } from '../../shared/models/alternative-animation.js';
 import { Character } from '../../shared/models/character.js';
 import { Move } from '../../shared/models/move.js';
 import { MoveType } from '../../shared/models/move-type.js';
 import { getMoveLink } from '../../shared/utils/fightcore-link.js';
 import { ExpandedHit, processDuplicateHitboxes, processDuplicateHits } from '../../shared/utils/hitbox-utils.js';
 import { versionNumber } from '../../shared/version-number.js';
+import { emoteOrEmpty } from '../knockback/knockback-message-builder.js';
 import { createAerialButtonComponent } from './components/aerial-button-component.js';
+import { createAlternativeAnimationSelectComponent } from './components/alternative-animation-select-component.js';
 import { createHitSelectComponent } from './components/hit-select-component.js';
 import { createPossibleMoveSelectComponent } from './components/possible-moves-select-component.js';
 import { fixUniqueMoves } from './data/unique-move-fixes.js';
@@ -46,7 +49,17 @@ export class MoveEmbedCreator extends BaseEmbedCreator {
       extraValues.push('-# Hitbox Colors: id0=Red, id1=Green, id2=Purple, id3=Orange');
     }
 
-    if (this.move.animationCredit) {
+    if (
+      this.options.animationIndex !== undefined &&
+      this.move.alternativeAnimations &&
+      this.move.alternativeAnimations.length > this.options.animationIndex
+    ) {
+      const animation = this.move.alternativeAnimations[this.options.animationIndex] as
+        AlternativeAnimation | undefined;
+      if (animation?.credit !== undefined) {
+        extraValues.push(`-# Animation by [${animation.credit.name}](${animation.credit.url})`);
+      }
+    } else if (this.move.animationCredit) {
       extraValues.push(`-# Animation by [${this.move.animationCredit.name}](${this.move.animationCredit.url})`);
     }
 
@@ -58,7 +71,7 @@ export class MoveEmbedCreator extends BaseEmbedCreator {
     }
 
     const moveEmbed = this.baseEmbed()
-      .setTitle(`${this.character.name} - ${this.move.name}`)
+      .setTitle(`${emoteOrEmpty(this.character)}${this.character.name} - ${this.move.name}`)
       .setURL(getMoveLink(this.character, this.move))
       .setColor(this.embedColor)
       .addFields(moveEmbedFields);
@@ -68,7 +81,19 @@ export class MoveEmbedCreator extends BaseEmbedCreator {
       moveEmbed.setDescription(description);
     }
 
-    if (this.move.gifUrl) {
+    if (
+      this.options.animationIndex !== undefined &&
+      this.move.alternativeAnimations &&
+      this.move.alternativeAnimations.length > this.options.animationIndex
+    ) {
+      const animation = this.move.alternativeAnimations[this.options.animationIndex] as
+        AlternativeAnimation | undefined;
+      if (animation?.gifUrl === undefined) {
+        moveEmbed.setImage(`${this.move.gifUrl}?version=${versionNumber}`);
+      } else {
+        moveEmbed.setImage(`${animation.gifUrl}?version=${versionNumber}`);
+      }
+    } else if (this.move.gifUrl) {
       moveEmbed.setImage(`${this.move.gifUrl}?version=${versionNumber}`);
     } else {
       moveEmbed.addFields({
@@ -82,19 +107,27 @@ export class MoveEmbedCreator extends BaseEmbedCreator {
 
   public createComponents(possibleMoves?: Move[]): ActionRowBuilder<StringSelectMenuBuilder | ButtonBuilder>[] {
     const result: ActionRowBuilder<StringSelectMenuBuilder | ButtonBuilder>[] = [];
+    // Only show the hit/animation selector if there are no other possible moves.
+    if (possibleMoves === undefined || possibleMoves.length === 0) {
+      if (this.options.hitIndex !== undefined) {
+        result.push(createHitSelectComponent(this.move, this.options.animationIndex, this.hits));
+      }
 
-    if (this.options.hitIndex !== undefined) {
-      result.push(createHitSelectComponent(this.move, this.hits));
-    }
-
-    const aerialMove = this.findAerialVariant(possibleMoves);
-    if (aerialMove) {
-      result.push(createAerialButtonComponent(aerialMove.id));
+      if (this.move.alternativeAnimations && this.move.alternativeAnimations.length > 0) {
+        result.push(
+          createAlternativeAnimationSelectComponent(this.move, this.options.hitIndex, this.move.alternativeAnimations)
+        );
+      }
     }
 
     // Check if there are any moves that were seen as possible for this query.
     if (possibleMoves && possibleMoves.length > 0) {
       result.push(createPossibleMoveSelectComponent(possibleMoves));
+    }
+
+    const aerialMove = this.findAerialVariant(possibleMoves);
+    if (aerialMove) {
+      result.push(createAerialButtonComponent(aerialMove.id));
     }
 
     return result;

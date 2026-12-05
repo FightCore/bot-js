@@ -7,7 +7,15 @@ import { CustomInteractionType } from './custom-interaction-type.js';
  * Format: `hit-select:<moveId>:<hitIndex>`.
  */
 export function createHitSelectInteractionId(moveId: number, options: MoveEmbedOptions): string {
-  return [CustomInteractionType.HitSelect, moveId, options.hitIndex ?? ''].join(':');
+  return [CustomInteractionType.HitSelect, moveId, options.hitIndex ?? '', options.animationIndex ?? ''].join(':');
+}
+
+export function createMoveSelectInteractionId(
+  moveId: number,
+  hitIndex: number | undefined,
+  animationIndex: number | undefined
+): string {
+  return [CustomInteractionType.HitSelect, moveId, hitIndex ?? '', animationIndex ?? ''].join(':');
 }
 
 /**
@@ -18,6 +26,7 @@ export function createHitSelectInteractionId(moveId: number, options: MoveEmbedO
 export function parseMoveEmbedOptions(sections: string[]): MoveEmbedOptions {
   return {
     hitIndex: parseOptionalIndex(sections[2]),
+    animationIndex: parseOptionalIndex(sections[3]),
   };
 }
 

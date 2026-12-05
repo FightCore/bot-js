@@ -77,9 +77,22 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
         embedCreator = createMoveEmbedCreator(characterMove.move, characterMove.character);
         break;
       }
-      case CustomInteractionType.KnockbackView:
       case CustomInteractionType.AlternativeAnimation: {
-        throw new Error('Not implemented yet: CustomInteractionType.AlternativeAnimation case');
+        const characterMove = this.search.search(FightcoreMoveIdPrefix + sections[1]);
+        if (characterMove.type !== SearchResultType.Move) {
+          logger.error('Move not found for interaction');
+          return;
+        }
+
+        embedCreator = createMoveEmbedCreator(
+          characterMove.move,
+          characterMove.character,
+          parseMoveEmbedOptions(sections)
+        );
+        break;
+      }
+      case CustomInteractionType.KnockbackView: {
+        throw new Error('Not implemented yet: CustomInteractionType.KnockbackView case');
       }
       case undefined: {
         const characterMove = this.search.search(value);
