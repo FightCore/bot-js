@@ -140,6 +140,7 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
     const message = buildKnockbackMessage(characterMove.character, characterMove.move, state.mode, target, characters);
 
     if (isFromOriginalUser) {
+      this.failureStore.remove(interaction.message.id);
       await interaction.update({ ...message, embeds: [], content: null });
     } else {
       // Others get their own copy so they don't change the original poster's view.
