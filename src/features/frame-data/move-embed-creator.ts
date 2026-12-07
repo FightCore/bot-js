@@ -16,8 +16,9 @@ import { getMoveLink } from '../../shared/utils/fightcore-link.js';
 import { ExpandedHit, processDuplicateHitboxes, processDuplicateHits } from '../../shared/utils/hitbox-utils.js';
 import { versionNumber } from '../../shared/version-number.js';
 import { emoteOrEmpty } from '../knockback/knockback-message-builder.js';
-import { createAerialButtonComponent } from './components/aerial-button-component.js';
+import { createActionRow } from './components/action-bar-component.js';
 import { createAlternativeAnimationSelectComponent } from './components/alternative-animation-select-component.js';
+import { ComponentConfiguration } from './components/component-configuration.js';
 import { createHitSelectComponent } from './components/hit-select-component.js';
 import { createPossibleMoveSelectComponent } from './components/possible-moves-select-component.js';
 import { fixUniqueMoves } from './data/unique-move-fixes.js';
@@ -92,38 +93,34 @@ export class MoveEmbedCreator extends BaseEmbedCreator {
   }
 
   public createComponents(possibleMoves?: Move[]): ActionRowBuilder<StringSelectMenuBuilder | ButtonBuilder>[] {
+    const componentConfiguration = this.getComponentConfiguration(possibleMoves);
+
     const result: ActionRowBuilder<StringSelectMenuBuilder | ButtonBuilder>[] = [];
     // Only show the hit/animation selector if there are no other possible moves.
-    if (possibleMoves === undefined || possibleMoves.length === 0) {
-      if (this.options.hitIndex !== undefined) {
+    if (!componentConfiguration.showPossibleMoves) {
+      if (componentConfiguration.showHit) {
         result.push(createHitSelectComponent(this.move, this.options.animationIndex, this.options.hitIndex, this.hits));
       }
 
-      if (
-        this.move.alternativeAnimations &&
-        this.move.alternativeAnimations.length > 0 &&
-        // Only GIFs are shown to discord, if none have a gif it would be an empty select.
-        this.move.alternativeAnimations.some((animation) => animation.gifUrl)
-      ) {
+      if (componentConfiguration.showAlternativeAnimation) {
         result.push(
           createAlternativeAnimationSelectComponent(
             this.move,
             this.options.hitIndex,
             this.options.animationIndex,
-            this.move.alternativeAnimations
+            this.move.alternativeAnimations ?? []
           )
         );
       }
     }
 
     // Check if there are any moves that were seen as possible for this query.
-    if (possibleMoves && possibleMoves.length > 0) {
+    if (componentConfiguration.showPossibleMoves && possibleMoves) {
       result.push(createPossibleMoveSelectComponent(possibleMoves));
     }
 
-    const aerialMove = this.findAerialVariant(possibleMoves);
-    if (aerialMove) {
-      result.push(createAerialButtonComponent(aerialMove.id));
+    if (componentConfiguration.showActionBar) {
+      result.push(createActionRow(this.character, this.move, componentConfiguration.aerialVariant?.id));
     }
 
     return result;
@@ -168,5 +165,27 @@ export class MoveEmbedCreator extends BaseEmbedCreator {
     }
 
     return undefined;
+  }
+
+  private getComponentConfiguration(possibleMoves?: Move[]): ComponentConfiguration {
+    const aerialMove = this.findAerialVariant(possibleMoves);
+
+    const showAlternativeAnimation =
+      this.move.alternativeAnimations &&
+      this.move.alternativeAnimations.length > 0 &&
+      // Only GIFs are shown to discord, if none have a gif it would be an empty select.
+      this.move.alternativeAnimations.some((animation) => animation.gifUrl);
+
+    const showPossibleMoves = possibleMoves && possibleMoves.length > 0;
+    const showHitSelect = this.options.hitIndex !== undefined;
+
+    return {
+      showAerialButton: aerialMove !== undefined,
+      aerialVariant: aerialMove,
+      showPossibleMoves: showPossibleMoves === true,
+      showAlternativeAnimation: showAlternativeAnimation === true,
+      showHit: showHitSelect,
+      showActionBar: !showHitSelect && !showAlternativeAnimation,
+    };
   }
 }

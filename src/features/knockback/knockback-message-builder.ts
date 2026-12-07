@@ -21,6 +21,7 @@ import { CharacterEmoji } from '../../shared/utils/character-emoji.js';
 import { getMoveLink } from '../../shared/utils/fightcore-link.js';
 import { ExpandedHit } from '../../shared/utils/hitbox-utils.js';
 import { versionNumber } from '../../shared/version-number.js';
+import { createViewOnWebsiteButton } from '../frame-data/components/view-on-website-button.js';
 import { getHitName } from '../frame-data/fields/hit-field.js';
 import { isKnockbackMode, KnockbackMode, KnockbackModeInfo, knockbackModes } from './knockback-mode.js';
 import { getHitboxRows, getResultText, HitboxRow } from './knockback-results.js';
@@ -348,10 +349,7 @@ function createButtons(state: KnockbackViewState, character: Character, move: Mo
     .setStyle(ButtonStyle.Secondary)
     .setDisabled(state.targetId === undefined);
 
-  const linkButton = new ButtonBuilder()
-    .setLabel('FightCore')
-    .setStyle(ButtonStyle.Link)
-    .setURL(getMoveLink(character, move));
+  const linkButton = createViewOnWebsiteButton(character, move);
 
   return new ActionRowBuilder<ButtonBuilder>().addComponents(...modeButtons, allButton, linkButton);
 }

@@ -1,10 +1,20 @@
-import { EmbedBuilder, StringSelectMenuBuilder } from 'discord.js';
+import {
+  ActionRowBuilder,
+  APIButtonComponentWithCustomId,
+  APIButtonComponentWithURL,
+  ButtonBuilder,
+  ButtonStyle,
+  EmbedBuilder,
+  StringSelectMenuBuilder,
+} from 'discord.js';
 import { expect, test } from 'vitest';
 
 import { MoveEmbedCreator } from '../src/features/frame-data/move-embed-creator.js';
 import { createMoveSelectInteractionId } from '../src/shared/interactions/create-interaction-id.js';
 import { AlternativeAnimation } from '../src/shared/models/alternative-animation.js';
+import { Character } from '../src/shared/models/character.js';
 import { Move } from '../src/shared/models/move.js';
+import { MoveType } from '../src/shared/models/move-type.js';
 import { versionNumber } from '../src/shared/version-number.js';
 import { createCharacter, createMove } from './create-data.js';
 import { getEmbedJson, getMarth, getMarthFTilt } from './move-embed-data.js';
@@ -251,7 +261,8 @@ test.each(missingGifUrls)('Ensure no alternative animation select is added when 
 
   const components = new MoveEmbedCreator(move, createCharacter()).createComponents();
 
-  expect(components).toEqual([]);
+  expect(components).toHaveLength(1);
+  expect(getButtonLabels(components[0])).toEqual(['Crouch cancel', 'Feedback', 'View on website']);
 });
 
 test.each(missingGifUrls)('Ensure the embed falls back to the default animation when every gif is %s', (_, gifUrl) => {
@@ -264,4 +275,113 @@ test.each(missingGifUrls)('Ensure the embed falls back to the default animation 
 
   expect(embed.data.image?.url).toBe(`${defaultGifUrl}?version=${versionNumber}`);
   expect(getExtrasValue(embed)).toContain('-# Animation by [Default Animator](https://example.com/default)');
+});
+
+type ComponentRow = ActionRowBuilder<StringSelectMenuBuilder | ButtonBuilder>;
+
+function getButtons(row: ComponentRow): ButtonBuilder[] {
+  return row.components.filter((component) => component instanceof ButtonBuilder);
+}
+
+function getButtonLabels(row: ComponentRow): (string | undefined)[] {
+  return getButtons(row).map((button) => (button.data as APIButtonComponentWithCustomId).label);
+}
+
+function createGroundedSpecialWithAerialVariant(): { character: Character; move: Move; aerialMove: Move } {
+  const move = createMove();
+  move.id = 10;
+  move.normalizedName = 'upb';
+  move.type = MoveType.special;
+
+  const aerialMove = createMove();
+  aerialMove.id = 11;
+  aerialMove.name = 'Aerial Up B';
+  aerialMove.normalizedName = 'aupb';
+  aerialMove.type = MoveType.special;
+
+  const character = createCharacter();
+  character.moves = [move, aerialMove];
+
+  return { character, move, aerialMove };
+}
+
+test('Ensure the action bar contains the crouch cancel, feedback and website buttons', () => {
+  const character = createCharacter();
+  character.fightCoreId = 1;
+  character.normalizedName = 'testchar';
+  const move = createMove();
+  move.id = 2;
+  move.normalizedName = 'testmove';
+
+  const components = new MoveEmbedCreator(move, character).createComponents();
+
+  expect(components).toHaveLength(1);
+  const [crouchCancel, feedback, website] = getButtons(components[0]);
+
+  const crouchCancelData = crouchCancel.data as APIButtonComponentWithCustomId;
+  expect(crouchCancelData.label).toBe('Crouch cancel');
+  expect(crouchCancelData.custom_id).toBe('kb-view:2:cc:all:mode');
+  expect(crouchCancelData.style).toBe(ButtonStyle.Secondary);
+
+  const feedbackData = feedback.data as APIButtonComponentWithCustomId;
+  expect(feedbackData.label).toBe('Feedback');
+  expect(feedbackData.custom_id).toBe('trigger-feedback');
+  expect(feedbackData.style).toBe(ButtonStyle.Secondary);
+
+  const websiteData = website.data as APIButtonComponentWithURL;
+  expect(websiteData.label).toBe('View on website');
+  expect(websiteData.style).toBe(ButtonStyle.Link);
+  expect(websiteData.url).toBe('https://fightcore.gg/characters/1/testchar/moves/2/testmove?referer=fightcore_bot');
+});
+
+test('Ensure the action bar starts with the aerial button when an aerial variant exists', () => {
+  const { character, move, aerialMove } = createGroundedSpecialWithAerialVariant();
+
+  const components = new MoveEmbedCreator(move, character).createComponents();
+
+  expect(components).toHaveLength(1);
+  expect(getButtonLabels(components[0])).toEqual(['Aerial version', 'Crouch cancel', 'Feedback', 'View on website']);
+  const aerialButton = getButtons(components[0])[0].data as APIButtonComponentWithCustomId;
+  expect(aerialButton.custom_id).toBe(`aerial-move:${aerialMove.id.toString()}`);
+  expect(aerialButton.style).toBe(ButtonStyle.Primary);
+});
+
+test('Ensure the action bar is hidden when the hit select is shown', () => {
+  const components = new MoveEmbedCreator(createMove(), createCharacter(), { hitIndex: 0 }).createComponents();
+
+  expect(components).toHaveLength(1);
+  const select = components[0].components[0] as StringSelectMenuBuilder;
+  expect(select.data.custom_id).toBe('hit-select');
+});
+
+test('Ensure the action bar is hidden when the alternative animation select is shown', () => {
+  const move = createMoveWithAlternatives([createNamedAlternativeAnimation('Alpha')]);
+
+  const components = new MoveEmbedCreator(move, createCharacter()).createComponents();
+
+  expect(components).toHaveLength(1);
+  const select = components[0].components[0] as StringSelectMenuBuilder;
+  expect(select.data.custom_id).toBe('select-alternative-animation');
+});
+
+test('Ensure the action bar is shown below the possible moves select', () => {
+  const possibleMove = createMove();
+  possibleMove.id = 1;
+  possibleMove.name = 'Other move';
+
+  const components = new MoveEmbedCreator(createMove(), createCharacter()).createComponents([possibleMove]);
+
+  expect(components).toHaveLength(2);
+  const select = components[0].components[0] as StringSelectMenuBuilder;
+  expect(select.data.custom_id).toBe('select');
+  expect(getButtonLabels(components[1])).toEqual(['Crouch cancel', 'Feedback', 'View on website']);
+});
+
+test('Ensure the aerial button is left out when the aerial variant is already a possible move', () => {
+  const { character, move, aerialMove } = createGroundedSpecialWithAerialVariant();
+
+  const components = new MoveEmbedCreator(move, character).createComponents([aerialMove]);
+
+  expect(components).toHaveLength(2);
+  expect(getButtonLabels(components[1])).toEqual(['Crouch cancel', 'Feedback', 'View on website']);
 });
