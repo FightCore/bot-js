@@ -4,6 +4,8 @@ export enum CustomInteractionType {
   HitSelect = 'hit-select',
   AlternativeAnimation = 'alternative-animation',
   KnockbackView = 'kb-view',
+  Feedback = 'feedback',
+  FeedbackModal = 'feedback-modal',
 }
 
 export function isCustomInteractionType(value: string): value is CustomInteractionType {

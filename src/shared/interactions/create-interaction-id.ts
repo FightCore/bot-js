@@ -18,6 +18,14 @@ export function createMoveSelectInteractionId(
   return [CustomInteractionType.HitSelect, moveId, hitIndex ?? '', animationIndex ?? ''].join(':');
 }
 
+export function createFeedbackInteractionId(
+  type: CustomInteractionType.Feedback | CustomInteractionType.FeedbackModal,
+  moveId: number,
+  options: MoveEmbedOptions
+): string {
+  return [type, moveId, options.hitIndex ?? '', options.animationIndex ?? ''].join(':');
+}
+
 /**
  * Parses the view state from the sections of an interaction id created by `createHitSelectInteractionId`.
  * @param sections the interaction id split on `:`.

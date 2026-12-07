@@ -10,6 +10,7 @@ import { AutoCompleteInteractionHandler } from './shared/interactions/auto-compl
 import { CommandInteractionHandler } from './shared/interactions/command-interaction-handler.js';
 import { ComponentInteractionHandler } from './shared/interactions/component-interaction-handler.js';
 import { MessageInteractionHandler } from './shared/interactions/message-interaction-handler.js';
+import { ModalInteractionHandler } from './shared/interactions/modal-interaction-handler.js';
 
 @injectable()
 export class DiscordClient {
@@ -100,8 +101,15 @@ export class DiscordClient {
       if (interaction.isAutocomplete()) {
         await autoCompleteInteractionHandler.handle(interaction);
       }
+
+      if (interaction.isModalSubmit()) {
+        await this.container.get<ModalInteractionHandler>(ModalInteractionHandler).handle(interaction);
+      }
     } catch (error) {
-      if (interaction.isButton() || interaction.isStringSelectMenu()) {
+      if (interaction.isModalSubmit()) {
+        // The user has usually been thanked already, so only log the error.
+        this.logger.error('Error handling modal submit', error);
+      } else if (interaction.isButton() || interaction.isStringSelectMenu()) {
         await componentInteractionHandler.handleError(error, interaction.message);
       } else if (interaction.isCommand()) {
         await commandInteractionHandler.handleError(error, interaction);

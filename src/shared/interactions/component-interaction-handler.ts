@@ -2,6 +2,7 @@ import { ButtonInteraction, MessageFlags, StringSelectMenuInteraction } from 'di
 import { inject, injectable } from 'inversify';
 import { Logger } from 'winston';
 
+import { createFeedbackModal } from '../../features/feedback/feedback-modal.js';
 import { createMoveEmbedCreator } from '../../features/frame-data/create-move-embed-creator.js';
 import { MoveEmbedCreator } from '../../features/frame-data/move-embed-creator.js';
 import { buildKnockbackMessage, parseKnockbackViewId } from '../../features/knockback/knockback-message-builder.js';
@@ -42,6 +43,12 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
     const value = interaction.isStringSelectMenu() ? interaction.values[0] : interaction.customId;
 
     const sections = value.split(':');
+
+    if (isCustomInteractionType(sections[0]) && sections[0] === CustomInteractionType.Feedback) {
+      // Anyone can give feedback, it never changes the original message.
+      await interaction.showModal(createFeedbackModal(parseInt(sections[1]), parseMoveEmbedOptions(sections)));
+      return;
+    }
 
     if (isCustomInteractionType(sections[0]) && sections[0] === CustomInteractionType.KnockbackView) {
       await this.handleKnockbackView(interaction, sections, isFromOriginalUser);
@@ -93,6 +100,10 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
       }
       case CustomInteractionType.KnockbackView: {
         throw new Error('Not implemented yet: CustomInteractionType.KnockbackView case');
+      }
+      case CustomInteractionType.Feedback:
+      case CustomInteractionType.FeedbackModal: {
+        throw new Error('Feedback interactions are handled before the move embed is created');
       }
       case undefined: {
         const characterMove = this.search.search(value);

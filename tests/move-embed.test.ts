@@ -325,13 +325,27 @@ test('Ensure the action bar contains the crouch cancel, feedback and website but
 
   const feedbackData = feedback.data as APIButtonComponentWithCustomId;
   expect(feedbackData.label).toBe('Feedback');
-  expect(feedbackData.custom_id).toBe('trigger-feedback');
+  expect(feedbackData.custom_id).toBe('feedback:2::');
   expect(feedbackData.style).toBe(ButtonStyle.Secondary);
 
   const websiteData = website.data as APIButtonComponentWithURL;
   expect(websiteData.label).toBe('View on website');
   expect(websiteData.style).toBe(ButtonStyle.Link);
   expect(websiteData.url).toBe('https://fightcore.gg/characters/1/testchar/moves/2/testmove?referer=fightcore_bot');
+});
+
+test('Ensure the feedback button carries the shown animation', () => {
+  const character = createCharacter();
+  const move = createMove();
+  move.id = 2;
+
+  // A selected hit hides the action bar, so only the animation can be carried here.
+  const components = new MoveEmbedCreator(move, character, { animationIndex: 3 }).createComponents();
+
+  const feedback = getButtons(components[components.length - 1]).find(
+    (button) => (button.data as APIButtonComponentWithCustomId).label === 'Feedback'
+  );
+  expect((feedback?.data as APIButtonComponentWithCustomId).custom_id).toBe('feedback:2::3');
 });
 
 test('Ensure the action bar starts with the aerial button when an aerial variant exists', () => {
