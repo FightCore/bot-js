@@ -93,7 +93,7 @@ export class MoveEmbedCreator extends BaseEmbedCreator {
   }
 
   public createComponents(possibleMoves?: Move[]): ActionRowBuilder<StringSelectMenuBuilder | ButtonBuilder>[] {
-    const componentConfiguration = this.getComponentConfiguration();
+    const componentConfiguration = this.getComponentConfiguration(possibleMoves);
 
     const result: ActionRowBuilder<StringSelectMenuBuilder | ButtonBuilder>[] = [];
     // Only show the hit/animation selector if there are no other possible moves.
