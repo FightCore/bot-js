@@ -22,6 +22,12 @@ The following is an image of the logs on the server where FightCore is hosted:
 
 ![FightCore log statements](./.attachments/fightcore_logs.png)
 
+There is a separate feedback modal where a user can enter feedback on a move.
+This feedback is stored in the same place as the other logs as well as forwarded
+to a provide discord. The feedback modal has an opt-in option to record your
+Discord username to allow for contact. By default this is not collected.
+The feedback modal stores the state of the move it was pressed for.
+
 ## How is this data used
 
 The logs are used to improve the bot and monitor usage. For example, the data is
