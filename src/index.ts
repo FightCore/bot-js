@@ -5,6 +5,7 @@ import { Logger } from 'winston';
 
 import { DiscordClient } from './discord-client.js';
 import { CharacterCommand } from './features/character/character-command.js';
+import { FeedbackHubClient } from './features/feedback/feedback-hub-client.js';
 import { FrameDataCommand } from './features/frame-data/frame-data-command.js';
 import { ASDIDownCommand } from './features/knockback/asdi-down-command.js';
 import { CrouchCancelCommand } from './features/knockback/crouch-cancel-command.js';
@@ -19,6 +20,7 @@ import { AutoCompleteInteractionHandler } from './shared/interactions/auto-compl
 import { CommandInteractionHandler } from './shared/interactions/command-interaction-handler.js';
 import { ComponentInteractionHandler } from './shared/interactions/component-interaction-handler.js';
 import { MessageInteractionHandler } from './shared/interactions/message-interaction-handler.js';
+import { ModalInteractionHandler } from './shared/interactions/modal-interaction-handler.js';
 import { FullSearch } from './shared/search/full-search.js';
 import { SearchStep } from './shared/search/search-step.js';
 import { CharacterSearchStep } from './shared/search/steps/character-search-step.js';
@@ -58,6 +60,8 @@ container.bind<CommandInteractionHandler>(CommandInteractionHandler).toSelf().in
 container.bind<MessageInteractionHandler>(MessageInteractionHandler).toSelf().inTransientScope();
 container.bind<AutoCompleteInteractionHandler>(AutoCompleteInteractionHandler).toSelf().inTransientScope();
 container.bind<ComponentInteractionHandler>(ComponentInteractionHandler).toSelf().inTransientScope();
+container.bind<ModalInteractionHandler>(ModalInteractionHandler).toSelf().inTransientScope();
+container.bind<FeedbackHubClient>(FeedbackHubClient).toSelf().inSingletonScope();
 
 try {
   const client = container.get<DiscordClient>(DiscordClient);
