@@ -143,7 +143,7 @@ export class MessageInteractionHandler extends BaseInteractionHandler {
         components: embedCreator.createComponents(searchResult.possibleMoves),
       });
 
-      if (replyMessage.components.length > 0) {
+      if (searchResult.possibleMoves.length > 0) {
         this.failureStore.add(message.id, replyMessage.id);
       } else {
         this.failureStore.remove(message.id);
@@ -180,8 +180,7 @@ export class MessageInteractionHandler extends BaseInteractionHandler {
       components: embedCreator.createComponents(searchResult.possibleMoves),
     });
 
-    // If there are any components, see it as a bad message.
-    if (replyMessage.components.length > 0) {
+    if (searchResult.possibleMoves.length > 0) {
       this.failureStore.add(message.id, replyMessage.id);
     }
   }

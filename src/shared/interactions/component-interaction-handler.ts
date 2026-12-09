@@ -122,7 +122,7 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
         embeds: embedCreator.createEmbed(),
         components: embedCreator.createComponents(),
       });
-      this.failureStore.remove(interaction.message.id);
+      this.removeFromFailureStore(interaction);
     } else {
       await interaction.deferUpdate();
       await interaction.followUp({
@@ -130,6 +130,13 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
         embeds: embedCreator.createEmbed(),
         components: embedCreator.createComponents(),
       });
+    }
+  }
+
+  private removeFromFailureStore(interaction: ButtonInteraction | StringSelectMenuInteraction): void {
+    const userMessageId = interaction.message.reference?.messageId;
+    if (userMessageId) {
+      this.failureStore.remove(userMessageId);
     }
   }
 
@@ -151,7 +158,7 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
     const message = buildKnockbackMessage(characterMove.character, characterMove.move, state.mode, target, characters);
 
     if (isFromOriginalUser) {
-      this.failureStore.remove(interaction.message.id);
+      this.removeFromFailureStore(interaction);
       await interaction.update({ ...message, embeds: [], content: null });
     } else {
       // Others get their own copy so they don't change the original poster's view.
