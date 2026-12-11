@@ -120,7 +120,10 @@ export class MoveEmbedCreator extends BaseEmbedCreator {
     }
 
     if (componentConfiguration.showActionBar) {
-      result.push(createActionRow(this.character, this.move, componentConfiguration.aerialVariant?.id, this.options));
+      const hasHitboxes = this.move.hits.some((hit) => hit.hitboxes.length > 0);
+      result.push(
+        createActionRow(this.character, this.move, componentConfiguration.aerialVariant?.id, hasHitboxes, this.options)
+      );
     }
 
     return result;

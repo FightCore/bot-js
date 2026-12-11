@@ -13,6 +13,7 @@ export function createActionRow(
   character: Character,
   move: Move,
   aerialMoveVariantId: number | undefined,
+  hasHitboxes: boolean,
   options: MoveEmbedOptions
 ): ActionRowBuilder<ButtonBuilder> {
   const components: ButtonBuilder[] = [];
@@ -32,7 +33,10 @@ export function createActionRow(
 
   const linkButton = createViewOnWebsiteButton(character, move);
 
-  components.push(crouchCancelButton);
+  if (hasHitboxes) {
+    components.push(crouchCancelButton);
+  }
+
   components.push(feedbackButton);
   components.push(linkButton);
 
