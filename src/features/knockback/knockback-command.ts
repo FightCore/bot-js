@@ -49,12 +49,18 @@ export abstract class KnockbackCommand extends SearchableCommand {
     const searchResult = await this.getSearchResultOrNull(interaction);
 
     if (searchResult?.type !== SearchResultType.Move) {
+      // A null result already got a not found reply.
+      if (searchResult) {
+        await interaction.deleteReply();
+      }
       return;
     }
 
     const target = interaction.options.get('target', false)?.value;
     if (target && typeof target !== 'string') {
-      await interaction.reply({
+      // The deferred reply is public, so swap it for an ephemeral follow-up.
+      await interaction.deleteReply();
+      await interaction.followUp({
         content: 'The target character must be a string.',
         flags: 'Ephemeral',
       });
@@ -75,7 +81,7 @@ export abstract class KnockbackCommand extends SearchableCommand {
       ...(targetCharacter && { target: targetCharacter.name }),
     });
 
-    await interaction.reply(
+    await interaction.editReply(
       buildKnockbackMessage(
         searchResult.character,
         searchResult.move,

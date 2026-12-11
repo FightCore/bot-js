@@ -30,7 +30,9 @@ export class CharacterCommand implements Command {
     const characterSearch = this.search.search(character);
     if (characterSearch.type === SearchResultType.Character) {
       const embed = CharacterEmbedCreator.createCharacterEmbed(characterSearch.character);
-      await interaction.reply({ embeds: embed });
+      await interaction.editReply({ embeds: embed });
+    } else {
+      await interaction.deleteReply();
     }
   }
 }

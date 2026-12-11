@@ -22,9 +22,15 @@ export class BaseInteractionHandler {
   public async handleError(error: unknown, message: Message | CommandInteraction): Promise<void> {
     try {
       this.logger.error(error);
-      await message.reply({
-        embeds: ErrorEmbedCreator.createErrorEmbed(),
-      });
+      const response = { embeds: ErrorEmbedCreator.createErrorEmbed() };
+      if (message instanceof Message || (!message.deferred && !message.replied)) {
+        await message.reply(response);
+      } else if (message.replied) {
+        // Keep the content that was already sent and add the error below it.
+        await message.followUp(response);
+      } else {
+        await message.editReply(response);
+      }
     } catch (error: unknown) {
       this.logger.error(`An internal error occurred when trying to respond with an error.`, error);
     }

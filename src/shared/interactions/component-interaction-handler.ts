@@ -50,6 +50,9 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
       return;
     }
 
+    // Acknowledge within Discord's 3 second window.
+    await interaction.deferUpdate();
+
     if (isCustomInteractionType(sections[0]) && sections[0] === CustomInteractionType.KnockbackView) {
       await this.handleKnockbackView(interaction, sections, isFromOriginalUser);
       return;
@@ -118,13 +121,12 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
     }
 
     if (isFromOriginalUser) {
-      await interaction.update({
+      await interaction.editReply({
         embeds: embedCreator.createEmbed(),
         components: embedCreator.createComponents(),
       });
       this.removeFromFailureStore(interaction);
     } else {
-      await interaction.deferUpdate();
       await interaction.followUp({
         flags: 'Ephemeral',
         embeds: embedCreator.createEmbed(),
@@ -159,10 +161,10 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
 
     if (isFromOriginalUser) {
       this.removeFromFailureStore(interaction);
-      await interaction.update({ ...message, embeds: [], content: null });
+      await interaction.editReply({ ...message, embeds: [], content: null });
     } else {
       // Others get their own copy so they don't change the original poster's view.
-      await interaction.reply({ ...message, flags: [message.flags, MessageFlags.Ephemeral] });
+      await interaction.followUp({ ...message, flags: [message.flags, MessageFlags.Ephemeral] });
     }
   }
 }

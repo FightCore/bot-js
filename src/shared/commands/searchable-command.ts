@@ -1,4 +1,4 @@
-import { ChatInputCommandInteraction, InteractionResponse, SlashCommandBuilder } from 'discord.js';
+import { ChatInputCommandInteraction, Message, SlashCommandBuilder } from 'discord.js';
 import { injectable } from 'inversify';
 
 import { NotFoundEmbedCreator } from '../embeds/not-found-embed-creator.js';
@@ -51,7 +51,7 @@ export abstract class SearchableCommand implements Command {
     interaction: ChatInputCommandInteraction,
     content: string,
     searchResult: SearchResult
-  ): Promise<InteractionResponse> {
+  ): Promise<Message> {
     const logger = LogSingleton.createContextLogger(interaction);
 
     if (content.length > MAX_CONTENT_LENGTH) {
@@ -67,6 +67,6 @@ export abstract class SearchableCommand implements Command {
         ? NotFoundEmbedCreator.createMoveNotFoundEmbed(searchResult.character, content)
         : NotFoundEmbedCreator.createNotFoundEmbed(content);
 
-    return interaction.reply({ embeds });
+    return interaction.editReply({ embeds });
   }
 }

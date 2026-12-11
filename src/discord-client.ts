@@ -1,4 +1,14 @@
-import { Client, Events, GatewayIntentBits, Interaction, Message, PartialMessage, Partials } from 'discord.js';
+import {
+  Client,
+  DiscordAPIError,
+  Events,
+  GatewayIntentBits,
+  Interaction,
+  Message,
+  PartialMessage,
+  Partials,
+  RESTJSONErrorCodes,
+} from 'discord.js';
 import { Container, inject, injectable } from 'inversify';
 import { Logger } from 'winston';
 
@@ -106,6 +116,12 @@ export class DiscordClient {
         await this.container.get<ModalInteractionHandler>(ModalInteractionHandler).handle(interaction);
       }
     } catch (error) {
+      if (error instanceof DiscordAPIError && error.code === RESTJSONErrorCodes.UnknownInteraction) {
+        // Discord's 3 second window had passed, the user can click again so no error message is needed.
+        this.logger.warn('Interaction expired before it could be answered', { error });
+        return;
+      }
+
       if (interaction.isModalSubmit()) {
         // The user has usually been thanked already, so only log the error.
         this.logger.error('Error handling modal submit', error);

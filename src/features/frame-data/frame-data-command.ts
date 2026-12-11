@@ -44,6 +44,10 @@ export class FrameDataCommand extends SearchableCommand {
     const searchResult = await this.getSearchResultOrNull(interaction);
 
     if (searchResult?.type !== SearchResultType.Move) {
+      // A null result already got a not found reply.
+      if (searchResult) {
+        await interaction.deleteReply();
+      }
       return;
     }
 
@@ -52,7 +56,7 @@ export class FrameDataCommand extends SearchableCommand {
       character: searchResult.character.name,
       move: searchResult.move.name,
     });
-    await interaction.reply({
+    await interaction.editReply({
       embeds: embedCreator.createEmbed(),
       components: embedCreator.createComponents(),
     });
