@@ -4,6 +4,7 @@ import {
   Events,
   GatewayIntentBits,
   Interaction,
+  InteractionType,
   Message,
   PartialMessage,
   Partials,
@@ -21,6 +22,8 @@ import { CommandInteractionHandler } from './shared/interactions/command-interac
 import { ComponentInteractionHandler } from './shared/interactions/component-interaction-handler.js';
 import { MessageInteractionHandler } from './shared/interactions/message-interaction-handler.js';
 import { ModalInteractionHandler } from './shared/interactions/modal-interaction-handler.js';
+
+const SLOW_INTERACTION_THRESHOLD_MS = 2000;
 
 @injectable()
 export class DiscordClient {
@@ -64,6 +67,22 @@ export class DiscordClient {
       });
     });
 
+    this.client.on(Events.ShardDisconnect, (closeEvent, shardId) => {
+      this.logger.warn('Shard {shardId} disconnected with code {code}', { shardId, code: closeEvent.code });
+    });
+
+    this.client.on(Events.ShardReconnecting, (shardId) => {
+      this.logger.warn('Shard {shardId} reconnecting', { shardId });
+    });
+
+    this.client.on(Events.ShardResume, (shardId, replayedEvents) => {
+      this.logger.info('Shard {shardId} resumed, replaying {replayedEvents} events', { shardId, replayedEvents });
+    });
+
+    this.client.on(Events.ShardError, (error, shardId) => {
+      this.logger.error('Shard {shardId} encountered an error', { shardId, error });
+    });
+
     this.client.once('clientReady', () => {
       this.logger.info('Client ready!');
       this.container.bind<Client>(Symbols.Client).toConstantValue(this.client);
@@ -83,6 +102,32 @@ export class DiscordClient {
   }
 
   private async handleInteraction(interaction: Interaction): Promise<void> {
+    const receivedAt = Date.now();
+    try {
+      await this.routeInteraction(interaction);
+    } finally {
+      this.logInteractionTiming(interaction, receivedAt);
+    }
+  }
+
+  private logInteractionTiming(interaction: Interaction, receivedAt: number): void {
+    const ageOnArrival = receivedAt - interaction.createdTimestamp;
+    const handlingDuration = Date.now() - receivedAt;
+
+    // Log too late logs as a warning rather than debug.
+    const level = ageOnArrival + handlingDuration > SLOW_INTERACTION_THRESHOLD_MS ? 'warn' : 'debug';
+    this.logger.log(
+      level,
+      'Interaction {interactionType} arrived after {ageOnArrival}ms, handled in {handlingDuration}ms',
+      {
+        interactionType: InteractionType[interaction.type],
+        ageOnArrival,
+        handlingDuration,
+      }
+    );
+  }
+
+  private async routeInteraction(interaction: Interaction): Promise<void> {
     const commandInteractionHandler = this.container.get<CommandInteractionHandler>(CommandInteractionHandler);
     const componentInteractionHandler = this.container.get<ComponentInteractionHandler>(ComponentInteractionHandler);
     const autoCompleteInteractionHandler =
