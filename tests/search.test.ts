@@ -99,6 +99,24 @@ describe('Ensure character aliases resolve to the correct character', () => {
   });
 });
 
+describe('Ensure character autocomplete results contain no duplicates', () => {
+  // Autocomplete splits on spaces, so a trailing space or a two word name gives multiple words.
+  const cases: [string, string][] = [
+    ['samus ', 'Samus'],
+    ['sam us', 'Samus'],
+    ['samus samus samus', 'Samus'],
+    ['captain falcon', 'Captain Falcon'],
+  ];
+
+  test.each(cases)('Ensure "%s" returns %s only once', (query, expectedName) => {
+    const search = setupSearch();
+    const names = search.searchForCharacter(query.split(' ')).map((character) => character.name);
+
+    expect(names[0]).toBe(expectedName);
+    expect(new Set(names).size).toBe(names.length);
+  });
+});
+
 describe('Ensure character-specific move aliases resolve to the correct move', () => {
   const cases = [
     ['falcon knee', 'Captain Falcon', 'Forward Air'],

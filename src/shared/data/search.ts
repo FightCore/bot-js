@@ -186,7 +186,10 @@ export class Search {
 
   private searchTopAliases(keyWords: string[]): AliasRecord[] {
     let characterName = '';
-    const characters: { alias: AliasRecord; distance: number }[] = [];
+
+    // Scan goes per word and can duplicate character searches.
+    // We only keep track of the best result.
+    const bestDistances = new Map<AliasRecord, number>();
     for (const word of keyWords) {
       characterName += word;
       for (const alias of this.aliases) {
@@ -195,19 +198,19 @@ export class Search {
         // If the distance is undefined, nothing has been found and it can be skipped over.
         if (distance === undefined) {
           continue;
-          // If the distance is greater than the top distance
-          // save it as the new top distance.
         }
 
-        characters.push({ alias, distance });
+        if (distance > (bestDistances.get(alias) ?? -1)) {
+          bestDistances.set(alias, distance);
+        }
       }
     }
 
-    if (characters.length > 0) {
-      return characters
-        .sort((a, b) => b.distance - a.distance)
+    if (bestDistances.size > 0) {
+      return [...bestDistances]
+        .sort(([, a], [, b]) => b - a)
         .slice(0, 5)
-        .map((result) => result.alias);
+        .map(([alias]) => alias);
     }
 
     return this.aliases.slice(0, 25);
