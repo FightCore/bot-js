@@ -58,6 +58,13 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
       return;
     }
 
+    // A message already switched to Components V2 (knockback view) can't go back to embeds,
+    // so a click from a stale render of the old embed is dropped.
+    if (isFromOriginalUser && interaction.message.flags.has(MessageFlags.IsComponentsV2)) {
+      logger.debug('Ignoring stale embed interaction on a Components V2 message');
+      return;
+    }
+
     let embedCreator: MoveEmbedCreator;
 
     const interactionType = isCustomInteractionType(sections[0]) ? sections[0] : undefined;
