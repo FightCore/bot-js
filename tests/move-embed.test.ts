@@ -16,7 +16,7 @@ import { Character } from '../src/shared/models/character.js';
 import { Move } from '../src/shared/models/move.js';
 import { MoveType } from '../src/shared/models/move-type.js';
 import { versionNumber } from '../src/shared/version-number.js';
-import { createCharacter, createMove } from './create-data.js';
+import { addHitbox, createCharacter, createMove } from './create-data.js';
 import { getEmbedJson, getMarth, getMarthFTilt } from './move-embed-data.js';
 
 test('Ensure correct gif is added to embed', () => {
@@ -254,10 +254,12 @@ test.each(missingGifUrls)('Ensure the embed skips alternative animations with a 
 });
 
 test.each(missingGifUrls)('Ensure no alternative animation select is added when every gif is %s', (_, gifUrl) => {
-  const move = createMoveWithAlternatives([
-    createGiflessAlternativeAnimation('Alpha', gifUrl),
-    createGiflessAlternativeAnimation('Bravo', gifUrl),
-  ]);
+  const move = addHitbox(
+    createMoveWithAlternatives([
+      createGiflessAlternativeAnimation('Alpha', gifUrl),
+      createGiflessAlternativeAnimation('Bravo', gifUrl),
+    ])
+  );
 
   const components = new MoveEmbedCreator(move, createCharacter()).createComponents();
 
@@ -288,7 +290,7 @@ function getButtonLabels(row: ComponentRow): (string | undefined)[] {
 }
 
 function createGroundedSpecialWithAerialVariant(): { character: Character; move: Move; aerialMove: Move } {
-  const move = createMove();
+  const move = addHitbox(createMove());
   move.id = 10;
   move.normalizedName = 'upb';
   move.type = MoveType.special;
@@ -309,7 +311,7 @@ test('Ensure the action bar contains the crouch cancel, feedback and website but
   const character = createCharacter();
   character.fightCoreId = 1;
   character.normalizedName = 'testchar';
-  const move = createMove();
+  const move = addHitbox(createMove());
   move.id = 2;
   move.normalizedName = 'testmove';
 
@@ -332,6 +334,13 @@ test('Ensure the action bar contains the crouch cancel, feedback and website but
   expect(websiteData.label).toBe('View on website');
   expect(websiteData.style).toBe(ButtonStyle.Link);
   expect(websiteData.url).toBe('https://fightcore.gg/characters/1/testchar/moves/2/testmove?referer=fightcore_bot');
+});
+
+test('Ensure the crouch cancel button is left out when the move has no hitboxes', () => {
+  const components = new MoveEmbedCreator(createMove(), createCharacter()).createComponents();
+
+  expect(components).toHaveLength(1);
+  expect(getButtonLabels(components[0])).toEqual(['Feedback', 'View on website']);
 });
 
 test('Ensure the feedback button carries the shown animation', () => {
@@ -383,7 +392,7 @@ test('Ensure the action bar is shown below the possible moves select', () => {
   possibleMove.id = 1;
   possibleMove.name = 'Other move';
 
-  const components = new MoveEmbedCreator(createMove(), createCharacter()).createComponents([possibleMove]);
+  const components = new MoveEmbedCreator(addHitbox(createMove()), createCharacter()).createComponents([possibleMove]);
 
   expect(components).toHaveLength(2);
   const select = components[0].components[0] as StringSelectMenuBuilder;
