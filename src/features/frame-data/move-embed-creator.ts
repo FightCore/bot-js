@@ -12,6 +12,7 @@ import { AlternativeAnimation, sortAlternativeAnimation } from '../../shared/mod
 import { Character } from '../../shared/models/character.js';
 import { Move } from '../../shared/models/move.js';
 import { MoveType } from '../../shared/models/move-type.js';
+import { canMoveBeCrouchCanceled } from '../../shared/utils/crouch-cancel.js';
 import { getMoveLink } from '../../shared/utils/fightcore-link.js';
 import { ExpandedHit, processDuplicateHitboxes, processDuplicateHits } from '../../shared/utils/hitbox-utils.js';
 import { versionNumber } from '../../shared/version-number.js';
@@ -120,15 +121,15 @@ export class MoveEmbedCreator extends BaseEmbedCreator {
     }
 
     if (componentConfiguration.showActionBar) {
-      // A move needs to have hitboxes to be able to be CCed.
-      // Grabs and throws have no option to CC them.
-      const hasHitboxes =
-        this.move.hits.some((hit) => hit.hitboxes.length > 0) &&
-        this.move.type !== MoveType.grab &&
-        this.move.type !== MoveType.dodge &&
-        this.move.type !== MoveType.throw;
+      const canBeCrouchCanceled = canMoveBeCrouchCanceled(this.move);
       result.push(
-        createActionRow(this.character, this.move, componentConfiguration.aerialVariant?.id, hasHitboxes, this.options)
+        createActionRow(
+          this.character,
+          this.move,
+          componentConfiguration.aerialVariant?.id,
+          canBeCrouchCanceled,
+          this.options
+        )
       );
     }
 

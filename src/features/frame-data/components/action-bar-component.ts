@@ -13,7 +13,7 @@ export function createActionRow(
   character: Character,
   move: Move,
   aerialMoveVariantId: number | undefined,
-  hasHitboxes: boolean,
+  canBeCrouchCanceled: boolean,
   options: MoveEmbedOptions
 ): ActionRowBuilder<ButtonBuilder> {
   const components: ButtonBuilder[] = [];
@@ -33,7 +33,7 @@ export function createActionRow(
 
   const linkButton = createViewOnWebsiteButton(character, move);
 
-  if (hasHitboxes) {
+  if (canBeCrouchCanceled) {
     components.push(crouchCancelButton);
   }
 

@@ -9,6 +9,7 @@ import { Loader } from '../data/loader.js';
 import { Move } from '../models/move.js';
 import { SearchResultType } from '../models/search/search-result-type.js';
 import { FullSearch } from '../search/full-search.js';
+import { canMoveBeCrouchCanceled } from '../utils/crouch-cancel.js';
 import { BaseInteractionHandler } from './base-interaction-handler.js';
 
 @injectable()
@@ -33,14 +34,14 @@ export class AutoCompleteInteractionHandler extends BaseInteractionHandler {
     await this.handleCharacterInteraction(autoCompleteInteraction);
   }
 
-  private readonly hitboxBasedCommands = [...AsdiDownCommandNames, ...CrouchCancelCommandNames];
+  private readonly crouchCancelBasedCommands = [...AsdiDownCommandNames, ...CrouchCancelCommandNames];
 
   private async handleMoveInteraction(autoCompleteInteraction: AutocompleteInteraction): Promise<void> {
     const focusedValue = autoCompleteInteraction.options.getFocused(true);
     const characterText = autoCompleteInteraction.options.getString('character', true);
     const result = this.search.search(`${characterText} ${focusedValue.value}`);
 
-    const isHitboxBased = this.hitboxBasedCommands.includes(autoCompleteInteraction.commandName);
+    const mustBeCrouchCancelable = this.crouchCancelBasedCommands.includes(autoCompleteInteraction.commandName);
 
     if (result.type === SearchResultType.Move) {
       let moves: Move[];
@@ -50,8 +51,8 @@ export class AutoCompleteInteractionHandler extends BaseInteractionHandler {
         moves = [result.move];
       }
 
-      if (isHitboxBased) {
-        moves = moves.filter((move) => move.hits.some((hit) => hit.hitboxes.length > 0));
+      if (mustBeCrouchCancelable) {
+        moves = moves.filter(canMoveBeCrouchCanceled);
       }
 
       await this.respond(
