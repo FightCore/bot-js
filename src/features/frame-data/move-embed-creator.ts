@@ -120,7 +120,13 @@ export class MoveEmbedCreator extends BaseEmbedCreator {
     }
 
     if (componentConfiguration.showActionBar) {
-      const hasHitboxes = this.move.hits.some((hit) => hit.hitboxes.length > 0);
+      // A move needs to have hitboxes to be able to be CCed.
+      // Grabs and throws have no option to CC them.
+      const hasHitboxes =
+        this.move.hits.some((hit) => hit.hitboxes.length > 0) &&
+        this.move.type !== MoveType.grab &&
+        this.move.type !== MoveType.dodge &&
+        this.move.type !== MoveType.throw;
       result.push(
         createActionRow(this.character, this.move, componentConfiguration.aerialVariant?.id, hasHitboxes, this.options)
       );
