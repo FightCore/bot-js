@@ -67,18 +67,6 @@ export class DiscordClient {
       });
     });
 
-    this.client.on(Events.ShardDisconnect, (closeEvent, shardId) => {
-      this.logger.warn('Shard {shardId} disconnected with code {code}', { shardId, code: closeEvent.code });
-    });
-
-    this.client.on(Events.ShardReconnecting, (shardId) => {
-      this.logger.warn('Shard {shardId} reconnecting', { shardId });
-    });
-
-    this.client.on(Events.ShardResume, (shardId, replayedEvents) => {
-      this.logger.info('Shard {shardId} resumed, replaying {replayedEvents} events', { shardId, replayedEvents });
-    });
-
     this.client.on(Events.ShardError, (error, shardId) => {
       this.logger.error('Shard {shardId} encountered an error', { shardId, error });
     });
