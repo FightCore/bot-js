@@ -75,11 +75,22 @@ export abstract class KnockbackCommand extends SearchableCommand {
       return;
     }
 
-    logger.info(`Replying with knockback information for {character} and {move}`, {
-      character: searchResult.character.name,
-      move: searchResult.move.name,
-      ...(targetCharacter && { target: targetCharacter.name }),
-    });
+    const mode = this.mode === KnockbackMode.AsdiDown ? 'asdi down' : 'cc';
+
+    if (targetCharacter) {
+      logger.info(`Knockback command for {mode} {character} and {move} on {target}`, {
+        character: searchResult.character.name,
+        move: searchResult.move.name,
+        mode: mode,
+        target: targetCharacter.name,
+      });
+    } else {
+      logger.info(`Knockback command for {mode} {character} and {move}`, {
+        character: searchResult.character.name,
+        move: searchResult.move.name,
+        mode: mode,
+      });
+    }
 
     await interaction.editReply(
       buildKnockbackMessage(

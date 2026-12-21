@@ -4,6 +4,7 @@ import { injectable } from 'inversify';
 import { Command } from '../../shared/commands/command.js';
 import { Search } from '../../shared/data/search.js';
 import { SearchResultType } from '../../shared/models/search/search-result-type.js';
+import { LogSingleton } from '../../shared/utils/logs-singleton.js';
 import { CharacterEmbedCreator } from './character-embed-creator.js';
 
 @injectable()
@@ -25,10 +26,14 @@ export class CharacterCommand implements Command {
   }
 
   public async handleCommand(interaction: ChatInputCommandInteraction): Promise<void> {
+    const logger = LogSingleton.createContextLogger(interaction);
     const character = interaction.options.get('character', true).value as string;
 
     const characterSearch = this.search.search(character);
     if (characterSearch.type === SearchResultType.Character) {
+      logger.info(`Character command for {character}`, {
+        character: characterSearch.character.name,
+      });
       const embed = CharacterEmbedCreator.createCharacterEmbed(characterSearch.character);
       await interaction.editReply({ embeds: embed });
     } else {

@@ -1,10 +1,13 @@
-import { injectable } from 'inversify';
+import { inject, injectable } from 'inversify';
+import { Logger } from 'winston';
+
+import { Symbols } from '../config/symbols.js';
 
 @injectable()
 export class FailureStore {
   private failures: Map<string, string>;
 
-  public constructor() {
+  public constructor(@inject(Symbols.Logger) private logger: Logger) {
     this.failures = new Map<string, string>();
 
     // Set an interval to clear the failures every hour.
@@ -25,7 +28,11 @@ export class FailureStore {
   }
 
   public remove(messageId: string): void {
-    this.failures.delete(messageId);
+    if (this.failures.delete(messageId)) {
+      this.logger.info(`Failure store removed {messageId}`, {
+        messageId,
+      });
+    }
   }
 
   public contains(messageId: string): boolean {

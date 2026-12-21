@@ -49,6 +49,21 @@ export class DiscordClient {
       partials: [Partials.Channel],
     });
 
+    this.client.on(Events.GuildCreate, (guild) => {
+      this.logger.info('Joined guild {guildName} ({guildId}) with {memberCount} members', {
+        guildName: guild.name,
+        guildId: guild.id,
+        memberCount: guild.memberCount,
+      });
+    });
+
+    this.client.on(Events.GuildDelete, (guild) => {
+      this.logger.info('Left guild {guildName} ({guildId})', {
+        guildName: guild.name,
+        guildId: guild.id,
+      });
+    });
+
     this.client.on(Events.MessageCreate, (message) => {
       this.handleMessage(message).catch((error: unknown) => {
         this.logger.error('Error handling message', error);

@@ -52,7 +52,7 @@ export class FrameDataCommand extends SearchableCommand {
     }
 
     const embedCreator = createMoveEmbedCreator(searchResult.move, searchResult.character);
-    logger.info(`Replying with {character} and {move}`, {
+    logger.info(`Frame data command for {character} and {move}`, {
       character: searchResult.character.name,
       move: searchResult.move.name,
     });

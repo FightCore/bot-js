@@ -47,6 +47,7 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
     if (isCustomInteractionType(sections[0]) && sections[0] === CustomInteractionType.Feedback) {
       // Anyone can give feedback, it never changes the original message.
       await interaction.showModal(createFeedbackModal(parseInt(sections[1]), parseMoveEmbedOptions(sections)));
+      logger.info(`Showing feedback info about move with id {moveId}`, { moveId: parseInt(sections[1]) });
       return;
     }
 
@@ -76,11 +77,13 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
           return;
         }
 
-        embedCreator = createMoveEmbedCreator(
-          characterMove.move,
-          characterMove.character,
-          parseMoveEmbedOptions(sections)
-        );
+        const options = parseMoveEmbedOptions(sections);
+        logger.info(`Selected hit for {character} with {move} on index {hitIndex}`, {
+          character: characterMove.character.name,
+          move: characterMove.move.name,
+          hitIndex: options.hitIndex ?? 'default',
+        });
+        embedCreator = createMoveEmbedCreator(characterMove.move, characterMove.character, options);
         break;
       }
       case CustomInteractionType.CorrectMove:
@@ -90,6 +93,13 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
           logger.error('Move not found for interaction');
           return;
         }
+
+        const command = interactionType === CustomInteractionType.CorrectMove ? 'Correct move' : 'Aerial move';
+        logger.info(`{command} changed to {character} with {move}`, {
+          command,
+          character: characterMove.character.name,
+          move: characterMove.move.name,
+        });
 
         embedCreator = createMoveEmbedCreator(characterMove.move, characterMove.character);
         break;
@@ -101,11 +111,15 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
           return;
         }
 
-        embedCreator = createMoveEmbedCreator(
-          characterMove.move,
-          characterMove.character,
-          parseMoveEmbedOptions(sections)
-        );
+        const options = parseMoveEmbedOptions(sections);
+
+        logger.info(`Selected animation for {character} with {move} on index {animationIndex}`, {
+          character: characterMove.character.name,
+          move: characterMove.move.name,
+          animationIndex: options.animationIndex ?? 'default',
+        });
+
+        embedCreator = createMoveEmbedCreator(characterMove.move, characterMove.character, options);
         break;
       }
       case CustomInteractionType.KnockbackView: {
@@ -166,10 +180,24 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
     const target = characters.find((character) => character.id === state.targetId);
     const message = buildKnockbackMessage(characterMove.character, characterMove.move, state.mode, target, characters);
 
+    if (target) {
+      logger.info(`Knockback interaction for {character} with {move} on {target}`, {
+        character: characterMove.character.name,
+        move: characterMove.move.name,
+        target: target.name,
+      });
+    } else {
+      logger.info(`Knockback interaction for {character} with {move}`, {
+        character: characterMove.character.name,
+        move: characterMove.move.name,
+      });
+    }
+
     if (isFromOriginalUser) {
       this.removeFromFailureStore(interaction);
       await interaction.editReply({ ...message, embeds: [], content: null });
     } else {
+      logger.info('Interaction was not from the original user');
       // Others get their own copy so they don't change the original poster's view.
       await interaction.followUp({ ...message, flags: [message.flags, MessageFlags.Ephemeral] });
     }
