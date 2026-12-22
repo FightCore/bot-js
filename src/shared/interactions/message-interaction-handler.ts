@@ -52,6 +52,7 @@ export class MessageInteractionHandler extends BaseInteractionHandler {
       }
 
       if (messageSearchResult.isRoleMessage) {
+        this.logger.info('Received role mention instead of direct mention');
         await message.reply({ embeds: RoleEmbedCreator.createErrorEmbed() });
         return;
       }
@@ -168,6 +169,15 @@ export class MessageInteractionHandler extends BaseInteractionHandler {
     // if this is the case.
     if (searchResult.type !== SearchResultType.Move) {
       throw new Error('Move was not found with existing message');
+    }
+
+    if (searchResult.possibleMoves.length > 0) {
+      logger.info(`Possible moves for {message} closest is {character} with {move}`, {
+        message,
+        character: searchResult.character.name,
+        move: searchResult.move.name,
+        possibleMoves: searchResult.possibleMoves,
+      });
     }
 
     logger.info(`Replying with {character} and {move}`, {
