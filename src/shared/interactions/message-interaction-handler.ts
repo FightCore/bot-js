@@ -172,8 +172,8 @@ export class MessageInteractionHandler extends BaseInteractionHandler {
     }
 
     if (searchResult.possibleMoves.length > 0) {
-      logger.info(`Possible moves for {message} closest is {character} with {move}`, {
-        message,
+      logger.info(`Possible moves for {failedMessage} closest is {character} with {move}`, {
+        failedMessage: message.content,
         character: searchResult.character.name,
         move: searchResult.move.name,
         possibleMoves: searchResult.possibleMoves,
