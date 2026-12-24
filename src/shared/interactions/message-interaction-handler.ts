@@ -176,7 +176,7 @@ export class MessageInteractionHandler extends BaseInteractionHandler {
         failedMessage: message.content,
         character: searchResult.character.name,
         move: searchResult.move.name,
-        possibleMoves: searchResult.possibleMoves,
+        possibleMoves: searchResult.possibleMoves.map((move) => move.name),
       });
     }
 
