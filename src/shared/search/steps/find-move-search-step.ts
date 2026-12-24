@@ -117,19 +117,6 @@ export class FindMoveSearchStep implements SearchStep {
       remainder: '',
       isFinal: true,
     };
-
-    // return new SearchResult(
-    //   SearchResultType.Move,
-    //   // Sort the moves by distance and take the first item.
-    //   // This is the item that is the closest to the query.
-    //   foundAlias.record.character,
-    //   foundMoves[0].move,
-    //   // The possible moves are the moves that are close in distance to the query.
-    //   // We show these to the user so they can choose the best one.
-    //   // If there is only a single move found within the threshold.
-    //   // We can simply put the array to undefined, a dropdown with 1 option isn't useful.
-    //   foundMoves.length === 1 ? undefined : foundMoves.map((move) => move.move)
-    // );
   }
 
   private compareToMove(move: Move, query: string, doNormalizedName = true): number | undefined {
