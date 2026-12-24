@@ -46,7 +46,8 @@
     ],
     "moves": {
       "pill": "neutralb",
-      "cape": "sideb"
+      "cape": "sideb",
+      "cyclone": "downb"
     },
     "fightCoreId": 215
   },
@@ -147,6 +148,9 @@
     "names": [
       "luigi"
     ],
+    "moves": {
+      "tornado": "downb"
+    },
     "fightCoreId": 213
   },
   {
@@ -154,6 +158,9 @@
     "names": [
       "mario"
     ],
+    "moves": {
+      "cyclone": "downb"
+    },
     "fightCoreId": 236
   },
   {
