@@ -15,7 +15,7 @@ COPY tsconfig-build.json ./
 COPY src /app/src
 
 # Install the dependencies and build the application
-RUN npm install
+RUN npm ci
 RUN npm run build
 
 # Run the application
