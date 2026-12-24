@@ -1,78 +1,157 @@
 [
   {
     "move": "neutralb",
-    "alias": ["b", "neutralspecial", "nb", "nspecial"]
+    "alias": [
+      "b",
+      "neutralspecial",
+      "nb",
+      "nspecial"
+    ]
   },
   {
     "move": "neutraltech",
-    "alias": ["tech", "techinplace", "techneutral", "tip"]
+    "alias": [
+      "tech",
+      "techinplace",
+      "techneutral",
+      "tip"
+    ]
   },
   {
     "move": "ftechroll",
-    "alias": ["techin", "techforward", "techforwards", "forwardtech", "forwardstech"]
+    "alias": [
+      "techin",
+      "techforward",
+      "techforwards",
+      "forwardtech",
+      "forwardstech"
+    ]
   },
   {
     "move": "btechroll",
-    "alias": ["techout", "techbackward", "techbackwards", "backwardtech", "backwardstech", "backtech", "techback"]
+    "alias": [
+      "techout",
+      "techbackward",
+      "techbackwards",
+      "backwardtech",
+      "backwardstech",
+      "backtech",
+      "techback"
+    ]
   },
   {
     "move": "fsmash",
-    "alias": ["sidesmash"]
+    "alias": [
+      "sidesmash"
+    ]
   },
   {
     "move": "sideb",
-    "alias": ["sidespecial"]
+    "alias": [
+      "sidespecial",
+      "forwardb",
+      "forwardsb",
+      "backwardb",
+      "backwardsb"
+    ]
   },
   {
     "move": "dowmb",
-    "alias": ["downspecial", "db"]
+    "alias": [
+      "downspecial",
+      "db"
+    ]
   },
   {
     "move": "upb",
-    "alias": ["upspecial", "uspecial", "ub", "groundedupb"]
+    "alias": [
+      "upspecial",
+      "uspecial",
+      "ub",
+      "groundedupb"
+    ]
   },
   {
     "move": "aneuralb",
-    "alias": ["aerialneutralspecial", "aerialnetrualb"]
+    "alias": [
+      "aerialneutralspecial",
+      "aerialnetrualb"
+    ]
   },
   {
     "move": "asideb",
-    "alias": ["aerialsidespecial", "aerialsideb"]
+    "alias": [
+      "aerialsidespecial",
+      "aerialsideb"
+    ]
   },
   {
     "move": "aupb",
-    "alias": ["aerialupspecial", "aerialupb"]
+    "alias": [
+      "aerialupspecial",
+      "aerialupb"
+    ]
   },
   {
     "move": "grab",
-    "alias": ["shieldgrab", "standinggrab"]
+    "alias": [
+      "shieldgrab",
+      "standinggrab"
+    ]
   },
   {
     "move": "forwardroll",
-    "alias": ["froll", "forwardsroll"]
+    "alias": [
+      "froll",
+      "forwardsroll"
+    ]
   },
   {
     "move": "backroll",
-    "alias": ["broll", "backwardroll"]
+    "alias": [
+      "broll",
+      "backwardroll"
+    ]
   },
   {
     "move": "dair",
-    "alias": ["stomp", "drill"]
+    "alias": [
+      "stomp",
+      "drill"
+    ]
   },
   {
     "move": "dashgrab",
-    "alias": ["runninggrab", "rgrab", "rungrab", "dgrab"]
+    "alias": [
+      "runninggrab",
+      "rgrab",
+      "rungrab",
+      "dgrab"
+    ]
   },
   {
     "move": "bgetup",
-    "alias": ["getupback"]
+    "alias": [
+      "getupback"
+    ]
   },
   {
     "move": "fgetup",
-    "alias": ["getupattack", "getupfront", "getup", "getupstomach", "attackstomach"]
+    "alias": [
+      "getupattack",
+      "getupfront",
+      "getup",
+      "getupstomach",
+      "attackstomach"
+    ]
   },
   {
     "move": "rjab",
-    "alias": ["jabs", "jabcombo", "combojab", "multijab"]
+    "alias": [
+      "jabs",
+      "jabcombo",
+      "combojab",
+      "multijab"
+    ]
   }
 ]
