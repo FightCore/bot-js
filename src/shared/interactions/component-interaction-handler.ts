@@ -78,11 +78,15 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
         }
 
         const options = parseMoveEmbedOptions(sections);
-        logger.info(`Selected hit for {character} with {move} on index {hitIndex}`, {
-          character: characterMove.character.name,
-          move: characterMove.move.name,
-          hitIndex: options.hitIndex ?? 'default',
-        });
+        logger.info(
+          `Selected hit for {character} with {move} on hit index {hitIndex} and animation index {animationIndex}`,
+          {
+            character: characterMove.character.name,
+            move: characterMove.move.name,
+            hitIndex: options.hitIndex ?? 'default',
+            animationIndex: options.animationIndex ?? 'default',
+          }
+        );
         embedCreator = createMoveEmbedCreator(characterMove.move, characterMove.character, options);
         break;
       }
@@ -102,24 +106,6 @@ export class ComponentInteractionHandler extends BaseInteractionHandler {
         });
 
         embedCreator = createMoveEmbedCreator(characterMove.move, characterMove.character);
-        break;
-      }
-      case CustomInteractionType.AlternativeAnimation: {
-        const characterMove = this.search.search(FightcoreMoveIdPrefix + sections[1]);
-        if (characterMove.type !== SearchResultType.Move) {
-          logger.error('Move not found for interaction');
-          return;
-        }
-
-        const options = parseMoveEmbedOptions(sections);
-
-        logger.info(`Selected animation for {character} with {move} on index {animationIndex}`, {
-          character: characterMove.character.name,
-          move: characterMove.move.name,
-          animationIndex: options.animationIndex ?? 'default',
-        });
-
-        embedCreator = createMoveEmbedCreator(characterMove.move, characterMove.character, options);
         break;
       }
       case CustomInteractionType.KnockbackView: {
